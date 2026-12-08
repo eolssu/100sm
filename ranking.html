@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>백스모 개인전 랭킹보드</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #07120e;
+            --bg-panel: rgba(11, 23, 19, 0.88);
+            --bg-card: rgba(17, 34, 28, 0.76);
+            --bg-card-hover: rgba(24, 48, 39, 0.92);
+            --border-subtle: rgba(167, 243, 208, 0.14);
+            --border-strong: rgba(52, 211, 153, 0.35);
+            --accent-emerald: #10b981;
+            --accent-mint: #34d399;
+            --accent-lime: #a3e635;
+            --gold: #fbbf24;
+            --silver: #cbd5e1;
+            --bronze: #d97706;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            background:
+                radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.18), transparent 52%),
+                radial-gradient(circle at 85% 12%, rgba(251, 191, 36, 0.1), transparent 48%),
+                linear-gradient(180deg, #091712 0%, var(--bg-deep) 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* 메인 보드 컨테이너 */
+        .board {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 640px;
+            min-height: 100vh;
+            padding: 14px 12px 28px;
+        }
+
+        .board-inner {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 16px 14px 18px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        /* 상단 방송 헤더 영역 */
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .title-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .broadcast-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            color: var(--accent-mint);
+            text-transform: uppercase;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--accent-mint);
+            box-shadow: 0 0 8px var(--accent-mint);
+            animation: pulseDot 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.82); }
+        }
+
+        .title {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .tag {
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-family: 'Oswald', 'Noto Sans KR', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(217, 119, 6, 0.28));
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fde68a;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2);
+            text-align: center;
+        }
+
+        /* 롱기·니어 보드 이동 버튼 */
+        .distance-link-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.34));
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            color: #a7f3d0;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            text-decoration: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+            transition: all 0.18s ease;
+        }
+
+        .distance-link-btn:hover {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #6ee7b7;
+            color: #03150e;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .distance-link-btn:active {
+            transform: translateY(0);
+        }
+
+        .distance-link-btn svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        /* 동적 그룹 필터 버튼 영역 */
+        .filter-group {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            padding: 4px;
+            background: rgba(5, 13, 10, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            flex: 1 1 auto;
+            min-width: 58px;
+            padding: 7px 12px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: center;
+        }
+
+        .filter-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: rgba(110, 231, 183, 0.5);
+            color: #03150e;
+            font-weight: 800;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+        }
+
+        /* 컬럼 헤더 바 */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* 랭킹 리스트 & 카드 */
+        .list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .row {
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: var(--bg-card);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+            position: relative;
+        }
+
+        .row:hover {
+            transform: translateY(-1px);
+            background: var(--bg-card-hover);
+            border-color: var(--border-strong);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .row.open {
+            border-color: var(--border-strong);
+            background: rgba(19, 39, 32, 0.92);
+        }
+
+        /* 1~3위 포디움 강조 스타일 */
+        .row.top-1 {
+            background: linear-gradient(105deg, rgba(251, 191, 36, 0.2) 0%, rgba(17, 34, 28, 0.85) 62%);
+            border-color: rgba(251, 191, 36, 0.55);
+            box-shadow: 0 4px 18px rgba(251, 191, 36, 0.14);
+        }
+
+        .row.top-1::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #fef08a, #f59e0b);
+        }
+
+        .row.top-2 {
+            background: linear-gradient(105deg, rgba(203, 213, 225, 0.16) 0%, rgba(17, 34, 28, 0.85) 62%);
+            border-color: rgba(203, 213, 225, 0.4);
+        }
+
+        .row.top-2::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #f8fafc, #94a3b8);
+        }
+
+        .row.top-3 {
+            background: linear-gradient(105deg, rgba(217, 119, 6, 0.18) 0%, rgba(17, 34, 28, 0.85) 62%);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .row.top-3::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #fdba74, #b45309);
+        }
+
+        /* 행 상단 메인 정보 영역 */
+        .row-overlay {
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            gap: 10px;
+        }
+
+        .overlay-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .overlay-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+        }
+
+        /* 순위 배지 */
+        .rank-badge {
+            min-width: 30px;
+            height: 28px;
+            padding: 0 6px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.02em;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: var(--accent-mint);
+            flex: 0 0 auto;
+        }
+
+        .row.top-1 .rank-badge {
+            background: linear-gradient(135deg, #fde047, #f59e0b);
+            border-color: #fef08a;
+            color: #1c1102;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+        }
+
+        .row.top-2 .rank-badge {
+            background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+            border-color: #ffffff;
+            color: #0f172a;
+        }
+
+        .row.top-3 .rank-badge {
+            background: linear-gradient(135deg, #fed7aa, #d97706);
+            border-color: #ffedd5;
+            color: #1f0d02;
+        }
+
+        /* 플레이어 이름 */
+        .team-name {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #f8fafc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .row.top-1 .team-name {
+            color: #fef9c3;
+        }
+
+        .row.top-2 .team-name {
+            color: #f1f5f9;
+        }
+
+        .row.top-3 .team-name {
+            color: #ffedd5;
+        }
+
+        /* 등급 배지 */
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 22px;
+            padding: 0 7px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+            border: 1px solid transparent;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .grade-badge.grade-eagle {
+            background: rgba(251, 191, 36, 0.16);
+            color: #fde047;
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+
+        .grade-badge.grade-hawk {
+            background: rgba(248, 113, 113, 0.16);
+            color: #fca5a5;
+            border-color: rgba(248, 113, 113, 0.45);
+        }
+
+        .grade-badge.grade-crane {
+            background: rgba(52, 211, 153, 0.16);
+            color: #6ee7b7;
+            border-color: rgba(52, 211, 153, 0.45);
+        }
+
+        .grade-badge.grade-magpie {
+            background: rgba(96, 165, 250, 0.16);
+            color: #93c5fd;
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+
+        .grade-badge.grade-default {
+            background: rgba(148, 163, 184, 0.14);
+            color: #cbd5e1;
+            border-color: rgba(148, 163, 184, 0.3);
+        }
+
+        /* 점수 영역 */
+        .team-score {
+            font-family: 'Oswald', 'Noto Sans KR', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            line-height: 1;
+            text-align: right;
+            color: var(--accent-lime);
+            letter-spacing: 0.01em;
+        }
+
+        .row.top-1 .team-score {
+            color: #fde047;
+            text-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+        }
+
+        .row.top-2 .team-score {
+            color: #e2e8f0;
+            text-shadow: 0 0 10px rgba(203, 213, 225, 0.25);
+        }
+
+        .row.top-3 .team-score {
+            color: #fdba74;
+            text-shadow: 0 0 10px rgba(217, 119, 6, 0.28);
+        }
+
+        .team-score span {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
+
+        .chevron-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+            transition: transform 0.2s ease, color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .row.open .chevron-icon {
+            transform: rotate(180deg);
+            color: var(--accent-mint);
+        }
+
+        /* 펼쳐지는 상세 스탯 영역 */
+        .members {
+            padding: 10px 12px 12px;
+            display: none;
+            background: rgba(5, 13, 10, 0.62);
+            border-top: 1px solid rgba(52, 211, 153, 0.16);
+        }
+
+        .row.open .members {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .members-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            table-layout: fixed;
+        }
+
+        .members-table th,
+        .members-table td {
+            padding: 7px 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .members-table tr:last-child th,
+        .members-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .members-table th {
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.02);
+            width: 25%;
+        }
+
+        .members-table td {
+            font-family: 'Oswald', 'Noto Sans KR', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        /* 하단 요약 푸터 */
+        .footer {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+            color: #a7f3d0;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+    </style>
+</head>
+<body>
+<div class="board">
+    <div class="board-inner">
+        <div class="board-header">
+            <div class="title-group">
+                <div class="broadcast-eyebrow">
+                    <span class="live-dot"></span>
+                    <span>TOURNAMENT LEADERBOARD</span>
+                </div>
+                <div class="title" id="board-title">백스모 개인전 랭킹보드</div>
+                <div class="subtitle" id="board-subtitle">어제의 나를 넘는자 왕좌에 오른다.</div>
+            </div>
+            <div class="header-actions">
+                <div class="tag" id="board-season">Season</div>
+                <a class="distance-link-btn" href="https://eolssu.github.io/100sm/distance.html">
+                    <span>롱기·니어 보드</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"></path>
+                        <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- 동적 그룹 필터 버튼 컨테이너 -->
+        <div class="filter-group" id="filter-group"></div>
+
+        <div class="list-header">
+            <span>RANK / PLAYER</span>
+            <span>SCORE</span>
+        </div>
+
+        <ul class="list" id="ranking-list"></ul>
+
+        <div class="footer">
+            <span class="pill" id="total-score"></span>
+            <span>행 클릭 시 상세 기록 확인</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const rankingList = document.getElementById("ranking-list");
+    const filterGroupContainer = document.getElementById("filter-group");
+
+    let originalData = [];
+    let currentFilter = "ALL";
+
+    async function loadSoloBattleData() {
+        document.getElementById("total-score").textContent = "데이터 수신 중...";
+        rankingList.innerHTML = `
+            <li class="row">
+                <div class="row-overlay">
+                    <div class="overlay-left">
+                        <div class="rank-badge">…</div>
+                        <div class="team-name">리더보드 데이터를 불러오는 중입니다...</div>
+                    </div>
+                    <div class="overlay-right">
+                        <div class="team-score">-</div>
+                    </div>
+                </div>
+            </li>
+        `;
+
+        try {
+            const res = await fetch("https://script.google.com/macros/s/AKfycbw5pJyBDnDT7JvRrBPlUKY1ILDTONyI0QFfu_MsBcXP1AQY0566v31Ur0ytAjTyw4iJTg/exec?action=soloBattleData");
+            if (!res.ok) {
+                throw new Error("API 응답 오류");
+            }
+            const payload = await res.json();
+            originalData = Array.isArray(payload)
+                ? payload
+                : Array.isArray(payload?.data)
+                    ? payload.data
+                    : [];
+
+            const seasonText = payload?.season;
+            const titleText = payload?.title;
+            if (typeof seasonText === "string" && seasonText.trim()) {
+                document.getElementById("board-season").textContent = seasonText.trim();
+            }
+            if (typeof titleText === "string" && titleText.trim()) {
+                document.getElementById("board-title").textContent = titleText.trim();
+            }
+
+            buildFilterButtons();
+            renderList();
+
+        } catch (e) {
+            console.error(e);
+            document.getElementById("total-score").textContent = "연결 실패";
+            rankingList.innerHTML = `<li class="row"><div class="row-overlay"><div class="overlay-left"><div class="team-name">데이터를 불러오지 못했습니다.</div></div></div></li>`;
+        }
+    }
+
+    function buildFilterButtons() {
+        const groups = Array.from(
+            new Set(
+                originalData
+                    .map(item => item?.group ? String(item.group).trim() : "")
+                    .filter(group => group !== "")
+            )
+        );
+
+        filterGroupContainer.innerHTML = "";
+
+        if (groups.length <= 1) {
+            filterGroupContainer.style.display = "none";
+            return;
+        }
+
+        filterGroupContainer.style.display = "flex";
+
+        const allBtn = document.createElement("button");
+        allBtn.className = "filter-btn active";
+        allBtn.textContent = "전체";
+        allBtn.addEventListener("click", () => setGroupFilter("ALL", allBtn));
+        filterGroupContainer.appendChild(allBtn);
+
+        groups.forEach(groupName => {
+            const btn = document.createElement("button");
+            btn.className = "filter-btn";
+            btn.textContent = groupName;
+            btn.addEventListener("click", () => setGroupFilter(groupName, btn));
+            filterGroupContainer.appendChild(btn);
+        });
+    }
+
+    function setGroupFilter(group, btnElement) {
+        currentFilter = group;
+
+        const allBtns = filterGroupContainer.querySelectorAll('.filter-btn');
+        allBtns.forEach(btn => btn.classList.remove('active'));
+        if (btnElement) btnElement.classList.add('active');
+
+        renderList();
+    }
+
+    function renderList() {
+        const filteredData = originalData.filter(item => {
+            if (currentFilter === "ALL") return true;
+            return String(item?.group ?? "").trim() === currentFilter;
+        });
+
+        const sorted = [...filteredData].sort((a, b) => {
+            const scoreA = Math.round(Number(a.score) * 10);
+            const scoreB = Math.round(Number(b.score) * 10);
+            const scoreDiff = scoreA - scoreB;
+            if (scoreDiff !== 0) return scoreDiff;
+            return Number(b.gHandy) - Number(a.gHandy);
+        });
+
+        const golfRanks = [];
+        let golfRank = 1;
+        for (let i = 0; i < sorted.length; i++) {
+            const prev = sorted[i - 1];
+            const curr = sorted[i];
+            const isSameScoreAndHandy = i > 0
+                && Number(curr.score) === Number(prev.score)
+                && Number(curr.gHandy) === Number(prev.gHandy);
+            if (i > 0 && !isSameScoreAndHandy) {
+                golfRank = i + 1;
+            }
+            golfRanks.push(golfRank);
+        }
+
+        const isTiedAt = sorted.map((p, i) => {
+            const score = Number(p.score);
+            const handy = Number(p.gHandy);
+            const prevSame = i > 0
+                && Number(sorted[i - 1].score) === score
+                && Number(sorted[i - 1].gHandy) === handy;
+            const nextSame = i < sorted.length - 1
+                && Number(sorted[i + 1].score) === score
+                && Number(sorted[i + 1].gHandy) === handy;
+            return prevSame || nextSame;
+        });
+
+        const totalScore = sorted.reduce((sum, p) => sum + Number(p.score || 0), 0);
+        const avgScore = sorted.length ? (totalScore / sorted.length) : 0;
+        document.getElementById("total-score").textContent =
+            `참가자 ${sorted.length}명 · 평균 ${avgScore.toFixed(1)}점`;
+
+        rankingList.innerHTML = "";
+
+        if (sorted.length === 0) {
+            rankingList.innerHTML = `<li class="row"><div class="row-overlay"><div class="overlay-left"><div class="team-name">해당 조건의 참가자가 없습니다.</div></div></div></li>`;
+            return;
+        }
+
+        sorted.forEach((player, index) => {
+            const li = document.createElement("li");
+            li.className = "row";
+
+            if (index === 0) li.classList.add("top-1");
+            else if (index === 1) li.classList.add("top-2");
+            else if (index === 2) li.classList.add("top-3");
+
+            const rankBadge = document.createElement("div");
+            rankBadge.className = "rank-badge";
+            rankBadge.textContent = isTiedAt[index]
+                ? `T${golfRanks[index]}`
+                : String(golfRanks[index]);
+
+            const score = document.createElement("div");
+            score.className = "team-score";
+            const playerScore = Number(player?.score);
+            const scoreText = Number.isFinite(playerScore)
+                ? playerScore.toFixed(1)
+                : "-";
+            score.innerHTML = `${scoreText}<span>점</span>`;
+
+            const overlay = document.createElement("div");
+            overlay.className = "row-overlay";
+
+            const overlayLeft = document.createElement("div");
+            overlayLeft.className = "overlay-left";
+
+            const name = document.createElement("div");
+            name.className = "team-name";
+            const carrotName = player?.carrotName ?? "-";
+            const golfzonName = player?.golfzonName ?? "-";
+            name.textContent = `${carrotName} (${golfzonName})`;
+
+            const grade = String(player?.grade ?? "");
+            let gradeEmoji = "참";
+            const gradeBadge = document.createElement("div");
+            gradeBadge.className = "grade-badge";
+            if (grade.includes("독수리")) {
+                gradeBadge.classList.add("grade-eagle");
+                gradeEmoji = "독";
+            } else if (grade.includes("매")) {
+                gradeBadge.classList.add("grade-hawk");
+                gradeEmoji = "매";
+            } else if (grade.includes("학")) {
+                gradeBadge.classList.add("grade-crane");
+                gradeEmoji = "학";
+            } else if (grade.includes("까치")) {
+                gradeBadge.classList.add("grade-magpie");
+                gradeEmoji = "까";
+            } else {
+                gradeBadge.classList.add("grade-default");
+            }
+
+            if (grade.includes("골드")) {
+                gradeEmoji += "골";
+            } else if (grade.includes("실버")) {
+                gradeEmoji += "실";
+            } else if (grade.includes("브론즈")) {
+                gradeEmoji += "브";
+            }
+
+            gradeBadge.textContent = gradeEmoji;
+            gradeBadge.title = grade || "등급";
+            gradeBadge.setAttribute("aria-label", grade || "등급");
+
+            overlayLeft.appendChild(rankBadge);
+            overlayLeft.appendChild(name);
+            overlayLeft.appendChild(gradeBadge);
+
+            const overlayRight = document.createElement("div");
+            overlayRight.className = "overlay-right";
+            overlayRight.appendChild(score);
+            overlayRight.insertAdjacentHTML(
+                "beforeend",
+                `<svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`
+            );
+
+            overlay.appendChild(overlayLeft);
+            overlay.appendChild(overlayRight);
+
+            const membersBox = document.createElement("div");
+            membersBox.className = "members";
+
+            const formatNumber = (v) => {
+                const isEmpty = v === null || v === undefined || v === "";
+                if (isEmpty) return "-";
+                const num = Number(v);
+                if (!Number.isFinite(num)) return "-";
+                return num.toLocaleString();
+            };
+
+            const formatSignedNumber = (v) => {
+                const isEmpty = v === null || v === undefined || v === "";
+                if (isEmpty) return "-";
+                const num = Number(v);
+                if (!Number.isFinite(num)) return "-";
+                const sign = num > 0 ? "+" : "";
+                return `${sign}${num.toLocaleString()}`;
+            };
+
+            const rawCcStroke = String(player?.ccStroke ?? "").trim();
+            const hasCcStroke = rawCcStroke.length > 0;
+            const ccParts = hasCcStroke
+                ? rawCcStroke.split(",").map((part) => part.trim())
+                : [];
+            const ccStrokeRows = hasCcStroke
+                ? `
+                    <tr>
+                        <th>A코스</th><td>${ccParts[0] || "-"}</td>
+                        <th>B코스</th><td>${ccParts[1] || "-"}</td>
+                    </tr>
+                `
+                : "";
+
+            const details = document.createElement("table");
+            details.className = "members-table";
+            details.innerHTML = `
+                <tbody>
+                    <tr>
+                        <th>스트로크</th><td>${formatSignedNumber(player?.stroke)}</td>
+                        <th>라운드수</th><td>${formatNumber(player?.roundCount)}</td>
+                    </tr>
+                    <tr>
+                        <th>대회전 핸디</th><td>${formatNumber(player?.gHandy)}</td>
+                        <th>여성 보정치</th><td>${formatNumber(player?.gRevision)}</td>
+                    </tr>
+                    ${ccStrokeRows}
+                </tbody>
+            `;
+            membersBox.appendChild(details);
+
+            li.appendChild(overlay);
+            li.appendChild(membersBox);
+
+            li.addEventListener("click", () => {
+                li.classList.toggle("open");
+            });
+
+            rankingList.appendChild(li);
+        });
+    }
+
+    loadSoloBattleData();
+</script>
+</body>
+</html>
