@@ -2,7 +2,11 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#07120e" />
     <title>백스모 개인전 랭킹보드</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,27 +37,36 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html, body {
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-deep);
+        }
+
         body {
-            min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: flex-start;
+            align-items: stretch;
             background:
                 radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.18), transparent 52%),
                 radial-gradient(circle at 85% 12%, rgba(251, 191, 36, 0.1), transparent 48%),
                 linear-gradient(180deg, #091712 0%, var(--bg-deep) 100%);
             background-attachment: fixed;
             color: var(--text-main);
-            overflow-x: hidden;
         }
 
         /* 메인 보드 컨테이너 */
         .board {
             width: 100%;
-            border-radius: 24px;
-            padding: 12px 8px 18px;
+            height: 100%;
+            border-radius: 0;
+            padding: calc(12px + env(safe-area-inset-top)) 8px calc(14px + env(safe-area-inset-bottom));
             position: relative;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
         .board::before {
@@ -70,6 +83,15 @@
         .board-inner {
             position: relative;
             z-index: 1;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 상단 고정 영역 (헤더 + 필터 + 컬럼 헤더) */
+        .sticky-top {
+            flex-shrink: 0;
         }
 
         /* 상단 방송 헤더 영역 */
@@ -244,12 +266,17 @@
             text-transform: uppercase;
         }
 
-        /* 랭킹 리스트 & 카드 */
+        /* 랭킹 리스트 & 카드 (이 영역만 스크롤) */
         .list {
             list-style: none;
             display: flex;
             flex-direction: column;
             gap: 6px;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 2px 2px 6px;
+            -webkit-overflow-scrolling: touch;
         }
 
         .row {
@@ -260,6 +287,7 @@
             cursor: pointer;
             transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
             position: relative;
+            flex-shrink: 0;
         }
 
         .row:hover {
@@ -323,7 +351,7 @@
 
         /* 행 상단 메인 정보 영역 */
         .row-overlay {
-            min-height: 54px;
+            min-height: 50px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -348,8 +376,8 @@
 
         /* 순위 배지 (썸네일 배경 이미지 겸용) */
         .rank-badge {
-            min-width: 34px;
-            height: 34px;
+            min-width: 40px;
+            height: 40px;
             padding: 0 6px;
             border-radius: 10px;
             display: flex;
@@ -370,7 +398,6 @@
             overflow: hidden;
         }
 
-        /* 배경 이미지가 로드되었을 때 순위 텍스트 가독성 확보 */
         .rank-badge.has-thumb {
             color: #ffffff;
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
@@ -393,7 +420,7 @@
         .row.top-2 .rank-badge {
             background-color: #94a3b8;
             border-color: #ffffff;
-            color: #0f172a;.rank-badge.has-thumb 
+            color: #0f172a;
         }
 
         .row.top-2 .rank-badge.has-thumb {
@@ -580,8 +607,9 @@
 
         /* 하단 요약 푸터 */
         .footer {
-            margin-top: 14px;
-            padding-top: 12px;
+            flex-shrink: 0;
+            margin-top: 10px;
+            padding-top: 10px;
             border-top: 1px solid var(--border-subtle);
             display: flex;
             justify-content: space-between;
@@ -604,30 +632,30 @@
 <body>
 <div class="board">
     <div class="board-inner">
-        <div class="board-header">
-            <div class="title-group">
-                <div class="broadcast-eyebrow">
-                    <span class="live-dot"></span>
-                    <span>개인전 리더보드</span>
+        <div class="sticky-top">
+            <div class="board-header">
+                <div class="title-group">
+                    <div class="broadcast-eyebrow">
+                        <span class="live-dot"></span>
+                        <span>개인전 리더보드</span>
+                    </div>
+                    <div class="title" id="board-title">백스모 개인전 랭킹보드</div>
                 </div>
-				<div class="title" id="board-title">백스모 개인전 랭킹보드</div>
-                <!-- <div class="title" id="board-title">백스모 개인전 랭킹보드</div>
-                <div class="subtitle" id="board-subtitle">어제의 나를 넘는자 왕좌에 오른다.</div> -->
+                <div class="header-actions">
+                    <div class="tag" id="board-season">Season</div>
+                    <a class="distance-link-btn" href="https://eolssu.github.io/100sm/distance.html">
+                        <span>롱기·니어 보드</span>
+                    </a>
+                </div>
             </div>
-            <div class="header-actions">
-                <div class="tag" id="board-season">Season</div>
-                <a class="distance-link-btn" href="https://eolssu.github.io/100sm/distance.html">
-                    <span>롱기·니어 보드</span>
-                </a>
+
+            <!-- 동적 그룹 필터 버튼 컨테이너 -->
+            <div class="filter-group" id="filter-group"></div>
+
+            <div class="list-header">
+                <span>RANK / PLAYER</span>
+                <span>SCORE</span>
             </div>
-        </div>
-
-        <!-- 동적 그룹 필터 버튼 컨테이너 -->
-        <div class="filter-group" id="filter-group"></div>
-
-        <div class="list-header">
-            <span>RANK / PLAYER</span>
-            <span>SCORE</span>
         </div>
 
         <ul class="list" id="ranking-list"></ul>
@@ -645,6 +673,42 @@
 
     let originalData = [];
     let currentFilter = "ALL";
+
+    /* 모바일 크롬 전체화면 전환 처리 */
+    function enterFullScreen() {
+        const docEl = document.documentElement;
+        const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement;
+        if (isFullScreen) return Promise.resolve();
+
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+        if (!req) return Promise.resolve();
+
+        try {
+            const result = req.call(docEl, { navigationUI: "hide" });
+            return result && typeof result.catch === "function"
+                ? result.catch(() => {})
+                : Promise.resolve();
+        } catch (e) {
+            return Promise.resolve();
+        }
+    }
+
+    function setupAutoFullScreen() {
+        // 1. 페이지 로드 직후 자동 시도 (웹뷰/PWA/허용 환경 대응)
+        enterFullScreen();
+
+        // 2. 모바일 크롬 보안 정책으로 차단된 경우 첫 터치/클릭 시 즉시 전체화면 전환
+        const unlockFullScreen = () => {
+            enterFullScreen();
+            window.removeEventListener("pointerdown", unlockFullScreen);
+            window.removeEventListener("touchend", unlockFullScreen);
+        };
+
+        window.addEventListener("pointerdown", unlockFullScreen, { passive: true });
+        window.addEventListener("touchend", unlockFullScreen, { passive: true });
+    }
+
+    setupAutoFullScreen();
 
     function getPlayerThumbnailUrl(userNo) {
         if (!userNo) return;
@@ -754,6 +818,7 @@
         if (btnElement) btnElement.classList.add('active');
 
         renderList();
+        rankingList.scrollTop = 0;
     }
 
     function renderList() {
