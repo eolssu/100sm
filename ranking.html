@@ -2,11 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="theme-color" content="#07120e" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>백스모 개인전 랭킹보드</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,15 +33,9 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        html, body {
-            width: 100%;
+        body {
             height: 100vh;
             height: 100dvh;
-            overflow: hidden;
-            background-color: var(--bg-deep);
-        }
-
-        body {
             display: flex;
             justify-content: center;
             align-items: stretch;
@@ -55,14 +45,15 @@
                 linear-gradient(180deg, #091712 0%, var(--bg-deep) 100%);
             background-attachment: fixed;
             color: var(--text-main);
+            overflow: hidden;
         }
 
         /* 메인 보드 컨테이너 */
         .board {
             width: 100%;
             height: 100%;
-            border-radius: 0;
-            padding: calc(12px + env(safe-area-inset-top)) 8px calc(14px + env(safe-area-inset-bottom));
+            border-radius: 24px;
+            padding: 12px 8px 14px;
             position: relative;
             overflow: hidden;
             display: flex;
@@ -385,7 +376,7 @@
             justify-content: center;
             font-family: 'Oswald', sans-serif;
             font-weight: 700;
-            font-size: 13px;
+            font-size: 15px;
             letter-spacing: 0.02em;
             background-color: rgba(16, 185, 129, 0.16);
             background-size: cover;
@@ -673,42 +664,6 @@
 
     let originalData = [];
     let currentFilter = "ALL";
-
-    /* 모바일 크롬 전체화면 전환 처리 */
-    function enterFullScreen() {
-        const docEl = document.documentElement;
-        const isFullScreen = document.fullscreenElement || document.webkitFullscreenElement;
-        if (isFullScreen) return Promise.resolve();
-
-        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-        if (!req) return Promise.resolve();
-
-        try {
-            const result = req.call(docEl, { navigationUI: "hide" });
-            return result && typeof result.catch === "function"
-                ? result.catch(() => {})
-                : Promise.resolve();
-        } catch (e) {
-            return Promise.resolve();
-        }
-    }
-
-    function setupAutoFullScreen() {
-        // 1. 페이지 로드 직후 자동 시도 (웹뷰/PWA/허용 환경 대응)
-        enterFullScreen();
-
-        // 2. 모바일 크롬 보안 정책으로 차단된 경우 첫 터치/클릭 시 즉시 전체화면 전환
-        const unlockFullScreen = () => {
-            enterFullScreen();
-            window.removeEventListener("pointerdown", unlockFullScreen);
-            window.removeEventListener("touchend", unlockFullScreen);
-        };
-
-        window.addEventListener("pointerdown", unlockFullScreen, { passive: true });
-        window.addEventListener("touchend", unlockFullScreen, { passive: true });
-    }
-
-    setupAutoFullScreen();
 
     function getPlayerThumbnailUrl(userNo) {
         if (!userNo) return;
