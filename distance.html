@@ -430,7 +430,7 @@
                   <span id="detailRankBadge" class="px-1.5 py-0.2 rounded text-[10px] font-black bg-amber-400 text-slate-950 shrink-0"></span>
                   <span id="detailNickname" class="font-bold text-xs text-white truncate"></span>
                 </div>
-                <div id="detailUserId" class="text-[10px] text-slate-400 font-mono truncate"></div>
+                <!-- <div id="detailUserId" class="text-[10px] text-slate-400 font-mono truncate"></div> -->
               </div>
             </div>
             <button onclick="clearSelection()" class="text-slate-400 hover:text-white p-1 shrink-0">
@@ -1150,7 +1150,7 @@
               </div>
               <div class="min-w-0 flex items-center gap-1.5">
                 <span class="font-bold text-[11px] text-white truncate">${escapeHtml(player.userNickname)}</span>
-                <span class="text-[9.5px] text-slate-400 font-mono truncate">${escapeHtml(player.userId)} · ${formattedTime}</span>
+                <span class="text-[9.5px] text-slate-400 font-mono truncate">${formattedTime}</span>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -1161,6 +1161,7 @@
             </div>
           </div>
         `;
+		//<span class="text-[9.5px] text-slate-400 font-mono truncate">${escapeHtml(player.userId)} · ${formattedTime}</span>
       }).join('');
     }
 
@@ -1198,7 +1199,7 @@
         : 'px-1.5 py-0.2 rounded text-[10px] font-black bg-emerald-500 text-slate-950 shrink-0';
 
       document.getElementById('detailNickname').textContent = player.userNickname;
-      document.getElementById('detailUserId').textContent = `${player.userId} · #${player.userNo}`;
+      //document.getElementById('detailUserId').textContent = `${player.userId} · #${player.userNo}`;
       document.getElementById('detailDistance').textContent = isLongest
         ? `${player.distance.toFixed(1)}m`
         : `${player.distance.toFixed(2)}m`;
