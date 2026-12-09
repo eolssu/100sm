@@ -104,10 +104,10 @@
     }
 
     .safe-top {
-      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-top: max(0.1rem, env(safe-area-inset-top));
     }
     .safe-bottom {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+      padding-bottom: max(0.1rem, env(safe-area-inset-bottom));
     }
   </style>
 </head>
@@ -115,7 +115,7 @@
 
   <!-- 상단 모바일 HUD 헤더 -->
   <header class="bg-pga-panel/95 backdrop-blur-md border-b border-pga-border sticky top-0 z-30 safe-top shadow-lg">
-    <div class="px-3 py-2 flex items-center justify-between gap-2">
+    <div class="px-3 py-0 flex items-center justify-between gap-2">
       <!-- 좌측: 롱기/니어 스위치 + 코스/홀 -->
       <div class="flex items-center gap-1.5 min-w-0">
         <div class="flex bg-pga-dark p-0.5 rounded-lg border border-pga-border shrink-0">
@@ -140,7 +140,7 @@
         </div>
       </div>
 
-      <!-- 우측: 성별, 동기화, 설정 -->
+      <!-- 우측: 성별, 동기화 -->
       <div class="flex items-center gap-1.5 shrink-0">
         <div class="flex bg-pga-dark p-0.5 rounded-lg border border-pga-border text-[11px] font-bold">
           <button id="btnGenderM" onclick="changeGender('M')" class="px-2 py-0.5 rounded bg-emerald-600 text-white transition">M</button>
@@ -151,16 +151,11 @@
                 class="w-7 h-7 rounded-lg bg-pga-card border border-pga-border text-emerald-400 flex items-center justify-center active:scale-95 transition">
           <i id="refreshIcon" class="fa-solid fa-rotate text-xs"></i>
         </button>
-
-        <button onclick="openDataModal()" title="API / 썸네일 설정"
-                class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center active:scale-95 transition shadow">
-          <i class="fa-solid fa-sliders text-xs"></i>
-        </button>
       </div>
     </div>
 
     <!-- 요약 스탯 스트립 -->
-    <div class="px-3 py-1.5 bg-pga-dark/75 border-t border-pga-border/70 flex items-center justify-between text-[11px]">
+    <div class="px-3 py-1 bg-pga-dark/75 border-t border-pga-border/70 flex items-center justify-between text-[11px]">
       <div class="flex items-center gap-1.5">
         <span class="text-slate-400">인원</span>
         <span id="hudTotalPlayers" class="font-mono font-bold text-white">0명</span>
@@ -180,19 +175,19 @@
 
   <!-- 알림 토스트 -->
   <div id="toastBanner" class="fixed top-20 left-3 right-3 z-50 transform -translate-y-8 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-pga-panel/95 backdrop-blur border border-emerald-500/40 text-slate-100 px-3.5 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 max-w-md mx-auto">
+    <div class="bg-pga-panel/95 backdrop-blur border border-emerald-500/40 text-slate-100 px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-2.5 max-w-md mx-auto">
       <i id="toastIcon" class="fa-solid fa-circle-info text-emerald-400 text-sm shrink-0"></i>
       <div class="text-xs leading-snug" id="toastMessage">메시지</div>
     </div>
   </div>
 
-  <!-- 메인 모바일 뷰 (맵 + 하단 리더보드 분할 / 스플릿 비율 조절 가능) -->
+  <!-- 메인 모바일 뷰 (확대된 상단 맵 + 축소된 하단 리더보드) -->
   <main class="flex-1 flex flex-col min-h-0 overflow-hidden">
 
-    <!-- 상단: 페어웨이 / 그린 2.5D 뷰포트 -->
-    <section id="mapSection" class="relative flex-1 min-h-[240px] bg-[#082014] overflow-hidden">
+    <!-- 상단: 페어웨이 / 그린 2.5D 뷰포트 (가용 화면 대부분 차지) -->
+    <section id="mapSection" class="relative flex-1 min-h-0 bg-[#082014] overflow-hidden">
       <!-- 상단 오버레이 컨트롤 (레이어 토글 & 줌) -->
-      <div class="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
+      <div class="absolute top-0.0 left-2.5 right-2.5 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
         <div class="flex items-center gap-1 pointer-events-auto">
           <button id="toggleTracersBtn" onclick="toggleOption('showTracers')"
                   class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-pga-dark/85 backdrop-blur border border-emerald-500/50 text-emerald-300 flex items-center gap-1 shadow">
@@ -411,7 +406,7 @@
         </svg>
 
         <!-- 좌하단 범례 -->
-        <div class="absolute bottom-2 left-2 z-20 bg-pga-dark/85 backdrop-blur border border-pga-border px-2.5 py-1 rounded-lg text-[10px] text-slate-300 flex items-center gap-2.5 pointer-events-none">
+        <div class="absolute bottom-1 left-2 z-20 bg-pga-dark/85 backdrop-blur border border-pga-border px-2 py-0.5 rounded-lg text-[10px] text-slate-300 flex items-center gap-2 pointer-events-none">
           <div class="flex items-center gap-1">
             <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
             <span>1위</span>
@@ -420,22 +415,22 @@
             <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
             <span>일반</span>
           </div>
-          <span class="text-slate-400">터치 드래그 · 핀치/버튼 줌</span>
+          <span class="text-slate-400">드래그 · 줌</span>
         </div>
 
-        <!-- 선택 플레이어 컴팩트 상세 카드 (일시 문자열 잘림 방지 적용) -->
-        <div id="selectedPlayerCard" class="hidden absolute bottom-2 right-2 z-20 w-64 max-w-[calc(100vw-1rem)] bg-pga-panel/95 backdrop-blur-md border border-amber-400/80 rounded-xl p-2.5 shadow-2xl">
+        <!-- 선택 플레이어 컴팩트 상세 카드 -->
+        <div id="selectedPlayerCard" class="hidden absolute bottom-2 right-2 z-20 w-64 max-w-[calc(100vw-1rem)] bg-pga-panel/95 backdrop-blur-md border border-amber-400/80 rounded-xl p-2 shadow-2xl">
           <div class="flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-2 min-w-0">
-              <div id="detailAvatar" class="w-9 h-9 rounded-full overflow-hidden border border-white/30 shrink-0 bg-pga-card">
+              <div id="detailAvatar" class="w-8 h-8 rounded-full overflow-hidden border border-white/30 shrink-0 bg-pga-card">
                 <img id="detailAvatarImg" src="" alt="프로필" class="w-full h-full object-cover" />
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1">
-                  <span id="detailRankBadge" class="px-1.5 py-0.2 rounded text-[10px] font-black bg-amber-400 text-slate-950 shrink-0">1위</span>
-                  <span id="detailNickname" class="font-bold text-xs text-white truncate">남뻐디</span>
+                  <span id="detailRankBadge" class="px-1.5 py-0.2 rounded text-[10px] font-black bg-amber-400 text-slate-950 shrink-0"></span>
+                  <span id="detailNickname" class="font-bold text-xs text-white truncate"></span>
                 </div>
-                <div id="detailUserId" class="text-[10px] text-slate-400 font-mono truncate">nam50**</div>
+                <div id="detailUserId" class="text-[10px] text-slate-400 font-mono truncate"></div>
               </div>
             </div>
             <button onclick="clearSelection()" class="text-slate-400 hover:text-white p-1 shrink-0">
@@ -443,16 +438,16 @@
             </button>
           </div>
 
-          <div class="mt-2 pt-2 border-t border-pga-border grid grid-cols-[1fr_1fr_1.4fr] gap-1 text-center">
-            <div class="bg-pga-dark/80 rounded px-1 py-1 min-w-0">
+          <div class="mt-1.5 pt-1.5 border-t border-pga-border grid grid-cols-[1fr_1fr_1.4fr] gap-1 text-center">
+            <div class="bg-pga-dark/80 rounded px-1 py-0.5 min-w-0">
               <div id="detailMetricLabel" class="text-[9px] text-slate-400">총 비거리</div>
               <div id="detailDistance" class="font-mono font-extrabold text-[11px] text-amber-400 whitespace-nowrap">294.8m</div>
             </div>
-            <div class="bg-pga-dark/80 rounded px-1 py-1 min-w-0">
+            <div class="bg-pga-dark/80 rounded px-1 py-0.5 min-w-0">
               <div class="text-[9px] text-slate-400">격차</div>
               <div id="detailDiff" class="font-mono font-bold text-[10px] text-emerald-400 whitespace-nowrap">LEADER</div>
             </div>
-            <div class="bg-pga-dark/80 rounded px-1.5 py-1 min-w-0">
+            <div class="bg-pga-dark/80 rounded px-1.5 py-0.5 min-w-0">
               <div class="text-[9px] text-slate-400">일시</div>
               <div id="detailDate" class="font-mono text-[9.5px] font-semibold text-slate-100 whitespace-nowrap">12-06 11:29</div>
             </div>
@@ -461,118 +456,37 @@
       </div>
     </section>
 
-    <!-- 하단 리더보드 섹션 -->
-    <aside id="leaderboardSection" class="h-[46dvh] min-h-[220px] max-h-[58dvh] flex flex-col bg-pga-panel border-t border-pga-border shadow-2xl safe-bottom">
-      <div class="px-3 py-2 border-b border-pga-border broadcast-shine flex items-center justify-between gap-2">
+    <!-- 하단 리더보드 섹션 (컴팩트 축소) -->
+    <aside id="leaderboardSection" class="h-[27dvh] min-h-[155px] max-h-[32dvh] shrink-0 flex flex-col bg-pga-panel border-t border-pga-border shadow-2xl safe-bottom">
+      <div class="px-2.5 py-1.5 border-b border-pga-border broadcast-shine flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 shrink-0">
-          <i class="fa-solid fa-ranking-star text-amber-400 text-xs"></i>
-          <h2 id="leaderboardTitle" class="font-extrabold text-xs tracking-tight text-white">DRIVE BOARD</h2>
-          <span id="leaderboardCountBadge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full">0</span>
+          <i class="fa-solid fa-ranking-star text-amber-400 text-[11px]"></i>
+          <h2 id="leaderboardTitle" class="font-extrabold text-[11px] tracking-tight text-white">DRIVE BOARD</h2>
+          <span id="leaderboardCountBadge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-mono font-bold px-1.5 py-0 rounded-full">0</span>
         </div>
 
-        <div class="relative flex-1 max-w-[180px]">
-          <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]"></i>
+        <div class="relative flex-1 max-w-[160px]">
+          <i class="fa-solid fa-magnifying-glass absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 text-[9px]"></i>
           <input id="searchInput" type="text" oninput="filterLeaderboard()" placeholder="검색..."
-                 class="w-full bg-pga-dark border border-pga-border focus:border-emerald-500 rounded-lg pl-7 pr-2 py-1 text-xs text-white placeholder-slate-500 focus:outline-none" />
+                 class="w-full bg-pga-dark border border-pga-border focus:border-emerald-500 rounded-md pl-6 pr-2 py-0.5 text-[11px] text-white placeholder-slate-500 focus:outline-none" />
         </div>
 
-        <button onclick="focusTopLandingZone()" class="text-[11px] text-amber-400 font-bold shrink-0 flex items-center gap-1">
+        <button onclick="focusTopLandingZone()" class="text-[10px] text-amber-400 font-bold shrink-0 flex items-center gap-1">
           <i class="fa-solid fa-crosshairs"></i>
           <span id="footerFocusBtnText">1위 확대</span>
         </button>
       </div>
 
-      <div id="leaderboardList" class="flex-1 overflow-y-auto px-2.5 py-2 space-y-1.5"></div>
+      <div id="leaderboardList" class="flex-1 overflow-y-auto px-2 py-1.5 space-y-1"></div>
     </aside>
   </main>
 
-  <!-- API / 썸네일 / JSON 설정 모달 -->
-  <div id="dataModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
-    <div class="bg-pga-panel border border-pga-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-pga-border flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-database text-emerald-400 text-sm"></i>
-          <h3 class="font-bold text-sm text-white">API · 썸네일 · JSON 설정</h3>
-        </div>
-        <button onclick="closeDataModal()" class="text-slate-400 hover:text-white p-1">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="p-4 space-y-3.5 max-h-[78dvh] overflow-y-auto">
-        <div class="flex bg-pga-dark p-1 rounded-xl border border-pga-border text-xs font-bold">
-          <button id="tabApiBtn" onclick="switchModalTab('api')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white transition">
-            API &amp; 썸네일
-          </button>
-          <button id="tabJsonBtn" onclick="switchModalTab('json')" class="flex-1 py-1.5 rounded-lg text-slate-400 transition">
-            JSON 입력
-          </button>
-        </div>
-
-        <div id="modalTabApi" class="space-y-3">
-          <div>
-            <label class="block text-[11px] font-bold text-emerald-400 mb-1">골프존 랭킹 API URL</label>
-            <div class="flex gap-1.5">
-              <input id="apiUrlInput" type="text"
-                     value="https://fairway.golfzon.com/v1/tournament/rank/distance/2678220/1?tsCode=2678220&type=1&gender=M"
-                     class="flex-1 bg-pga-dark border border-pga-border rounded-xl px-2.5 py-2 text-[11px] font-mono text-slate-200 focus:border-emerald-500 focus:outline-none" />
-              <button onclick="applyApiUrl()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shrink-0">
-                호출
-              </button>
-            </div>
-          </div>
-
-          <div class="bg-pga-dark/80 p-3 rounded-xl border border-pga-border space-y-2">
-            <div class="flex items-center justify-between">
-              <label class="text-[11px] font-bold text-amber-300">썸네일 URL 패턴 (<code class="text-emerald-300">{userNo}</code>)</label>
-              <button onclick="resetThumbnailTemplate()" class="text-[10px] text-slate-400 underline">기본값</button>
-            </div>
-            <input id="thumbTemplateInput" type="text"
-                   placeholder="비워두면 골프존 기본 userNo 경로 사용"
-                   class="w-full bg-pga-panel border border-pga-border rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-200 focus:border-amber-400 focus:outline-none" />
-            <div class="flex justify-end">
-              <button onclick="applyThumbnailTemplate()" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-[11px]">
-                적용
-              </button>
-            </div>
-          </div>
-
-          <label class="bg-pga-dark/70 p-2.5 rounded-xl border border-pga-border flex items-center gap-2 text-xs text-slate-300">
-            <input id="useCorsProxyCheckbox" type="checkbox" class="rounded bg-pga-dark border-pga-border text-emerald-500" />
-            <span>CORS 우회 프록시(allorigins.win) 사용</span>
-          </label>
-        </div>
-
-        <div id="modalTabJson" class="hidden space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-bold text-amber-400">응답 JSON</label>
-            <button onclick="fillSampleJsonToTextarea()" class="text-[11px] text-emerald-400 hover:underline">샘플 채우기</button>
-          </div>
-          <textarea id="jsonPasteArea" rows="8"
-                    class="w-full bg-pga-dark border border-pga-border rounded-xl p-2.5 text-[11px] font-mono text-slate-200 focus:border-amber-400 focus:outline-none"></textarea>
-          <div class="flex justify-end gap-2">
-            <button onclick="closeDataModal()" class="px-3.5 py-2 rounded-xl bg-pga-card text-slate-300 text-xs font-semibold">닫기</button>
-            <button onclick="applyCustomJson()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs">렌더링</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const DEFAULT_THUMB_TEMPLATE = '';
-
     function getPlayerThumbnailUrl(userNo) {
       if (!userNo) return;
       const userNoStr = userNo.toString();
       const suffix = "_N";
       const folder = parseInt(userNoStr.slice(userNoStr.length - 2, userNoStr.length), 10);
-
-      const customTpl = (typeof state !== 'undefined' && state.thumbnailTemplate) ? state.thumbnailTemplate.trim() : '';
-      if (customTpl) {
-        return customTpl.replace(/\{userNo\}/gi, encodeURIComponent(userNoStr));
-      }
-
       return `https://i.gzcdn.net/nickimage/${folder}/${userNoStr}${suffix}.jpg?dummy=${new Date().getTime()}`;
     }
 
@@ -686,7 +600,6 @@
       courseName: 'BAY',
       holeNo: 1,
       gender: 'M',
-      thumbnailTemplate: DEFAULT_THUMB_TEMPLATE,
       ranks: [],
       plottedPlayers: [],
       selectedUserNo: null,
@@ -736,7 +649,7 @@
       document.getElementById('nearestTerrainGroup').classList.toggle('hidden', isLongest);
 
       document.getElementById('hudBestLabel').textContent = isLongest ? '최고' : '1위';
-      document.getElementById('hudAvgLabel').textContent = isLongest ? '평균' : '평균';
+      document.getElementById('hudAvgLabel').textContent = '평균';
       document.getElementById('toggleTracersText').textContent = isLongest ? '궤적' : '핀선';
       document.getElementById('toggleTracersIcon').className = isLongest ? 'fa-solid fa-bezier-curve text-[10px]' : 'fa-solid fa-ruler-combined text-[10px]';
       document.getElementById('toggleGridText').textContent = isLongest ? '눈금' : '동심원';
@@ -744,10 +657,6 @@
       document.getElementById('leaderboardTitle').textContent = isLongest ? 'DRIVE BOARD' : 'PIN BOARD';
       document.getElementById('footerFocusBtnText').textContent = isLongest ? '1위 확대' : '핀 확대';
       document.getElementById('detailMetricLabel').textContent = isLongest ? '총 비거리' : '핀 거리';
-
-      const typeCode = isLongest ? '1' : '2';
-      document.getElementById('apiUrlInput').value =
-        `https://fairway.golfzon.com/v1/tournament/rank/distance/2678220/${typeCode}?tsCode=2678220&type=${typeCode}&gender=${state.gender}`;
 
       resetCamera();
       fetchTournamentData();
@@ -757,26 +666,14 @@
       const refreshIcon = document.getElementById('refreshIcon');
       refreshIcon.classList.add('fa-spin');
 
-      const baseUrl = document.getElementById('apiUrlInput').value.trim();
-      const useProxy = document.getElementById('useCorsProxyCheckbox').checked;
-
-      let targetUrl = baseUrl;
-      try {
-        const urlObj = new URL(baseUrl);
-        urlObj.searchParams.set('gender', state.gender);
-        targetUrl = urlObj.toString();
-        document.getElementById('apiUrlInput').value = targetUrl;
-      } catch (e) {}
-
-      const fetchUrl = useProxy
-        ? `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
-        : targetUrl;
+      const typeCode = state.mode === 'longest' ? '1' : '2';
+      const targetUrl = `https://fairway.golfzon.com/v1/tournament/rank/distance/2678220/${typeCode}?tsCode=2678220&type=${typeCode}&gender=${state.gender}`;
 
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        const response = await fetch(fetchUrl, {
+        const response = await fetch(targetUrl, {
           method: 'GET',
           headers: { 'Accept': 'application/json' },
           signal: controller.signal
@@ -787,15 +684,15 @@
 
         const json = await response.json();
         if (json && json.data && Array.isArray(json.data.ranks)) {
-          loadTournamentPayload(json, 'LIVE', true);
+          loadTournamentPayload(json);
           showToast(`실시간 ${state.mode === 'longest' ? '롱기스트' : '니어리스트'} 데이터를 불러왔습니다.`, 'success');
         } else {
           throw new Error('JSON 형식 오류');
         }
       } catch (error) {
         const fallback = getCurrentSampleData();
-        loadTournamentPayload(fallback, '샘플', false);
-        showToast('CORS 제한으로 샘플 데이터를 표시합니다. 설정에서 JSON을 붙여넣을 수 있습니다.', 'warning');
+        loadTournamentPayload(fallback);
+        showToast('샘플 데이터를 표시합니다.', 'warning');
       } finally {
         refreshIcon.classList.remove('fa-spin');
       }
@@ -1211,7 +1108,7 @@
       document.getElementById('leaderboardCountBadge').textContent = `${filtered.length}`;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">일치하는 기록이 없습니다.</div>`;
+        listEl.innerHTML = `<div class="text-center py-4 text-slate-400 text-[11px]">일치하는 기록이 없습니다.</div>`;
         return;
       }
 
@@ -1220,13 +1117,13 @@
         let rankBadgeHtml = '';
 
         if (player.rank === 1) {
-          rankBadgeHtml = `<div class="w-6 h-6 rounded-md bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black text-[11px] flex items-center justify-center">1</div>`;
+          rankBadgeHtml = `<div class="w-5 h-5 rounded bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0">1</div>`;
         } else if (player.rank === 2) {
-          rankBadgeHtml = `<div class="w-6 h-6 rounded-md bg-gradient-to-br from-slate-200 to-slate-400 text-slate-950 font-black text-[11px] flex items-center justify-center">2</div>`;
+          rankBadgeHtml = `<div class="w-5 h-5 rounded bg-gradient-to-br from-slate-200 to-slate-400 text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0">2</div>`;
         } else if (player.rank === 3) {
-          rankBadgeHtml = `<div class="w-6 h-6 rounded-md bg-gradient-to-br from-amber-600 to-amber-800 text-white font-black text-[11px] flex items-center justify-center">3</div>`;
+          rankBadgeHtml = `<div class="w-5 h-5 rounded bg-gradient-to-br from-amber-600 to-amber-800 text-white font-black text-[10px] flex items-center justify-center shrink-0">3</div>`;
         } else {
-          rankBadgeHtml = `<div class="w-6 h-6 rounded-md bg-pga-dark border border-pga-border text-slate-300 font-mono font-bold text-[11px] flex items-center justify-center">${player.rank}</div>`;
+          rankBadgeHtml = `<div class="w-5 h-5 rounded bg-pga-dark border border-pga-border text-slate-300 font-mono font-bold text-[10px] flex items-center justify-center shrink-0">${player.rank}</div>`;
         }
 
         const formattedTime = formatRecordDate(player.recordDate);
@@ -1239,28 +1136,28 @@
         return `
           <div id="leader-card-${player.userNo}"
                onclick="selectPlayer(${player.userNo}, true)"
-               class="px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-2 active:scale-[0.99]
+               class="px-2 py-1 rounded-lg border transition flex items-center justify-between gap-2 active:scale-[0.99]
                ${isSelected
                  ? 'bg-emerald-950/85 border-amber-400'
                  : 'bg-pga-card/75 border-pga-border'}">
-            <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
               ${rankBadgeHtml}
-              <div class="w-8 h-8 rounded-full shrink-0 border border-white/25 overflow-hidden bg-pga-dark">
+              <div class="w-6 h-6 rounded-full shrink-0 border border-white/25 overflow-hidden bg-pga-dark">
                 <img src="${player.thumbnailUrl}"
                      alt="${escapeHtml(player.userNickname)}"
                      onerror="this.onerror=null; this.src='${player.fallbackAvatarUrl}';"
                      class="w-full h-full object-cover" />
               </div>
-              <div class="min-w-0">
-                <div class="font-bold text-xs text-white truncate">${escapeHtml(player.userNickname)}</div>
-                <div class="text-[10px] text-slate-400 font-mono truncate">${escapeHtml(player.userId)} · ${formattedTime}</div>
+              <div class="min-w-0 flex items-center gap-1.5">
+                <span class="font-bold text-[11px] text-white truncate">${escapeHtml(player.userNickname)}</span>
+                <span class="text-[9.5px] text-slate-400 font-mono truncate">${escapeHtml(player.userId)} · ${formattedTime}</span>
               </div>
             </div>
-            <div class="text-right shrink-0">
-              <div class="font-mono font-extrabold text-xs ${isSelected || player.rank === 1 ? 'text-amber-400' : 'text-slate-100'}">
-                ${distDisplay}<span class="text-[10px] font-normal ml-0.5">m</span>
-              </div>
-              <div class="text-[9px] font-mono">${diffFormatted}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[9px] font-mono">${diffFormatted}</span>
+              <span class="font-mono font-extrabold text-[11px] ${isSelected || player.rank === 1 ? 'text-amber-400' : 'text-slate-100'}">
+                ${distDisplay}<span class="text-[9.5px] font-normal ml-0.5">m</span>
+              </span>
             </div>
           </div>
         `;
@@ -1470,74 +1367,6 @@
       }
     }
 
-    function openDataModal() {
-      document.getElementById('dataModal').classList.remove('hidden');
-      document.getElementById('thumbTemplateInput').value = state.thumbnailTemplate;
-      const area = document.getElementById('jsonPasteArea');
-      if (!area.value.trim()) fillSampleJsonToTextarea();
-    }
-
-    function closeDataModal() {
-      document.getElementById('dataModal').classList.add('hidden');
-    }
-
-    function switchModalTab(tab) {
-      const isApi = tab === 'api';
-      document.getElementById('modalTabApi').classList.toggle('hidden', !isApi);
-      document.getElementById('modalTabJson').classList.toggle('hidden', isApi);
-
-      document.getElementById('tabApiBtn').className = isApi
-        ? 'flex-1 py-1.5 rounded-lg bg-emerald-600 text-white transition'
-        : 'flex-1 py-1.5 rounded-lg text-slate-400 transition';
-      document.getElementById('tabJsonBtn').className = !isApi
-        ? 'flex-1 py-1.5 rounded-lg bg-amber-500 text-slate-950 transition'
-        : 'flex-1 py-1.5 rounded-lg text-slate-400 transition';
-    }
-
-    function fillSampleJsonToTextarea() {
-      document.getElementById('jsonPasteArea').value = JSON.stringify(getCurrentSampleData(), null, 2);
-    }
-
-    function applyThumbnailTemplate() {
-      state.thumbnailTemplate = document.getElementById('thumbTemplateInput').value.trim();
-      calculateCoordinates();
-      renderVisualizationGraphics();
-      renderLeaderboard();
-      if (state.selectedUserNo) selectPlayer(state.selectedUserNo, false);
-      showToast('썸네일 URL 규칙이 적용되었습니다.', 'success');
-    }
-
-    function resetThumbnailTemplate() {
-      state.thumbnailTemplate = '';
-      document.getElementById('thumbTemplateInput').value = '';
-      applyThumbnailTemplate();
-    }
-
-    function applyApiUrl() {
-      state.thumbnailTemplate = document.getElementById('thumbTemplateInput').value.trim();
-      closeDataModal();
-      fetchTournamentData();
-    }
-
-    function applyCustomJson() {
-      const raw = document.getElementById('jsonPasteArea').value.trim();
-      if (!raw) {
-        showToast('JSON 데이터를 입력해주세요.', 'warning');
-        return;
-      }
-
-      try {
-        const parsed = JSON.parse(raw);
-        const ranksArr = parsed?.data?.ranks || parsed?.ranks;
-        if (!Array.isArray(ranksArr)) throw new Error('ranks 배열을 찾을 수 없습니다.');
-        loadTournamentPayload(parsed);
-        closeDataModal();
-        showToast(`${ranksArr.length}명의 기록을 반영했습니다.`, 'success');
-      } catch (err) {
-        showToast(`JSON 오류: ${err.message}`, 'error');
-      }
-    }
-
     function formatRecordDate(isoStr) {
       if (!isoStr) return '-';
       const parts = isoStr.split('T');
@@ -1568,7 +1397,7 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         banner.classList.add('-translate-y-8', 'opacity-0');
-      }, 3500);
+      }, 1500);
     }
   </script>
 </body>
