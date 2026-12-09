@@ -57,7 +57,7 @@
         .board {
             width: 100%;
             min-height: 100dvh;
-            padding: 0 8px 18px;
+            padding: 0 8px 64px;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -385,8 +385,8 @@
 
         /* 순위 배지 (썸네일 배경 이미지 겸용) */
         .rank-badge {
-            min-width: 40px;
-            height: 40px;
+            min-width: 36px;
+            height: 36px;
             padding: 0 6px;
             border-radius: 10px;
             display: flex;
@@ -553,19 +553,6 @@
             margin-left: 2px;
         }
 
-        .chevron-icon {
-            width: 16px;
-            height: 16px;
-            color: var(--text-muted);
-            transition: transform 0.2s ease, color 0.2s ease;
-            flex-shrink: 0;
-        }
-
-        .row.open .chevron-icon {
-            transform: rotate(180deg);
-            color: var(--accent-mint);
-        }
-
         /* 펼쳐지는 상세 스탯 영역 */
         .members {
             padding: 10px 12px 12px;
@@ -614,18 +601,36 @@
             color: #e2e8f0;
         }
 
-        /* 하단 요약 푸터 */
+        /* 하단 고정 요약 푸터 */
         .footer {
-            flex-shrink: 0;
-            margin-top: 12px;
-            padding-top: 10px;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 20;
+            padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
             border-top: 1px solid var(--border-subtle);
+            background: var(--page-bg);
+            background-attachment: fixed;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
             font-size: 11px;
             color: var(--text-muted);
+            overflow: hidden;
+        }
+
+        .footer::before {
+            content: "";
+            position: fixed;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 15% 5%, rgba(211, 255, 199, 0.2), transparent 56%),
+                radial-gradient(circle at 85% 0%, rgba(255, 245, 178, 0.18), transparent 58%);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: -1;
         }
 
         .pill {
@@ -920,10 +925,6 @@
             const overlayRight = document.createElement("div");
             overlayRight.className = "overlay-right";
             overlayRight.appendChild(score);
-            overlayRight.insertAdjacentHTML(
-                "beforeend",
-                `<svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`
-            );
 
             overlay.appendChild(overlayLeft);
             overlay.appendChild(overlayRight);
