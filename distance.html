@@ -184,28 +184,10 @@
   <!-- 메인 모바일 뷰 (확대된 상단 맵 + 축소된 하단 리더보드) -->
   <main class="flex-1 flex flex-col min-h-0 overflow-hidden">
 
-    <!-- 상단: 페어웨이 / 그린 2.5D 뷰포트 (가용 화면 대부분 차지) -->
+    <!-- 상단: 페어웨이 / 그린 2.5D 뷰포트 -->
     <section id="mapSection" class="relative flex-1 min-h-0 bg-[#082014] overflow-hidden">
-      <!-- 상단 오버레이 컨트롤 (레이어 토글 & 줌) -->
-      <div class="absolute top-0.0 left-2.5 right-2.5 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
-        <div class="flex items-center gap-1 pointer-events-auto">
-          <button id="toggleTracersBtn" onclick="toggleOption('showTracers')"
-                  class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-pga-dark/85 backdrop-blur border border-emerald-500/50 text-emerald-300 flex items-center gap-1 shadow">
-            <i id="toggleTracersIcon" class="fa-solid fa-bezier-curve text-[10px]"></i>
-            <span id="toggleTracersText">궤적</span>
-          </button>
-          <button id="toggleLabelsBtn" onclick="toggleOption('showLabels')"
-                  class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-pga-dark/85 backdrop-blur border border-emerald-500/50 text-emerald-300 flex items-center gap-1 shadow">
-            <i class="fa-solid fa-id-badge text-[10px]"></i>
-            <span>태그</span>
-          </button>
-          <button id="toggleGridBtn" onclick="toggleOption('showDistanceGrid')"
-                  class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-pga-dark/85 backdrop-blur border border-emerald-500/50 text-emerald-300 flex items-center gap-1 shadow">
-            <i id="toggleGridIcon" class="fa-solid fa-ruler-horizontal text-[10px]"></i>
-            <span id="toggleGridText">눈금</span>
-          </button>
-        </div>
-
+      <!-- 상단 오버레이 컨트롤 (레이어 토글 버튼 제거, 줌 컨트롤만 우측 상단 유지) -->
+      <div class="absolute top-1.5 left-2.5 right-2.5 z-20 flex items-center justify-end gap-1.5 pointer-events-none">
         <div class="flex items-center gap-0.5 bg-pga-dark/85 backdrop-blur p-0.5 rounded-lg border border-pga-border pointer-events-auto shadow">
           <button onclick="zoomFairway(1.25)" title="확대" class="w-7 h-7 rounded text-slate-200 flex items-center justify-center active:bg-pga-card">
             <i class="fa-solid fa-plus text-[11px]"></i>
@@ -283,16 +265,19 @@
               <stop offset="100%" stop-color="#042f1e" stop-opacity="0.48" />
             </radialGradient>
 
-            <!-- 1.5배 확대된 아바타 원형 클립 (반지름 20.25) -->
-            <clipPath id="avatarCircleClip">
-              <circle cx="0" cy="0" r="20.25" />
+            <!-- 아바타 원형 클립 (롱기스트: 30.375, 니어리스트/그린 위 20% 축소: 24.3) -->
+            <clipPath id="avatarCircleClipLongest">
+              <circle cx="0" cy="0" r="30.375" />
+            </clipPath>
+            <clipPath id="avatarCircleClipNearest">
+              <circle cx="0" cy="0" r="24.3" />
             </clipPath>
 
             <filter id="dropShadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.6" />
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.65" />
             </filter>
             <filter id="glowGold" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+              <feGaussianBlur stdDeviation="5" result="coloredBlur" />
               <feMerge>
                 <feMergeNode in="coloredBlur" />
                 <feMergeNode in="SourceGraphic" />
@@ -406,7 +391,7 @@
         </svg>
 
         <!-- 좌하단 범례 -->
-        <div class="absolute bottom-1 left-2 z-20 bg-pga-dark/85 backdrop-blur border border-pga-border px-2 py-0.5 rounded-lg text-[10px] text-slate-300 flex items-center gap-2 pointer-events-none">
+        <div class="absolute bottom-2 left-2 z-20 bg-pga-dark/85 backdrop-blur border border-pga-border px-2 py-0.5 rounded-lg text-[10px] text-slate-300 flex items-center gap-2 pointer-events-none safe-bottom">
           <div class="flex items-center gap-1">
             <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
             <span>1위</span>
@@ -418,72 +403,47 @@
           <span class="text-slate-400">드래그 · 줌</span>
         </div>
 
-        <!-- 선택 플레이어 컴팩트 상세 카드 -->
-        <div id="selectedPlayerCard" class="hidden absolute bottom-2 right-2 z-20 w-64 max-w-[calc(100vw-1rem)] bg-pga-panel/95 backdrop-blur-md border border-amber-400/80 rounded-xl p-2 shadow-2xl">
-          <div class="flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-2 min-w-0">
-              <div id="detailAvatar" class="w-8 h-8 rounded-full overflow-hidden border border-white/30 shrink-0 bg-pga-card">
+        <!-- 선택 플레이어 컴팩트 상세 카드 (기존 대비 20% 확대) -->
+        <div id="selectedPlayerCard" class="hidden absolute bottom-2 right-2 z-20 w-[308px] max-w-[calc(100vw-1rem)] bg-pga-panel/95 backdrop-blur-md border border-amber-400/80 rounded-2xl p-2.5 shadow-2xl safe-bottom">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="detailAvatar" class="w-10 h-10 rounded-full overflow-hidden border border-white/30 shrink-0 bg-pga-card">
                 <img id="detailAvatarImg" src="" alt="프로필" class="w-full h-full object-cover" />
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-1">
-                  <span id="detailRankBadge" class="px-1.5 py-0.2 rounded text-[10px] font-black bg-amber-400 text-slate-950 shrink-0"></span>
-                  <span id="detailNickname" class="font-bold text-xs text-white truncate"></span>
+                <div class="flex items-center gap-1.5">
+                  <span id="detailRankBadge" class="px-2 py-0.5 rounded text-xs font-black bg-amber-400 text-slate-950 shrink-0"></span>
+                  <span id="detailNickname" class="font-bold text-sm text-white truncate"></span>
                 </div>
-                <!-- <div id="detailUserId" class="text-[10px] text-slate-400 font-mono truncate"></div> -->
               </div>
             </div>
-            <button onclick="clearSelection()" class="text-slate-400 hover:text-white p-1 shrink-0">
-              <i class="fa-solid fa-xmark text-xs"></i>
+            <button onclick="clearSelection()" class="text-slate-400 hover:text-white p-1.5 shrink-0">
+              <i class="fa-solid fa-xmark text-sm"></i>
             </button>
           </div>
 
-          <div class="mt-1.5 pt-1.5 border-t border-pga-border grid grid-cols-[1fr_1fr_1.4fr] gap-1 text-center">
-            <div class="bg-pga-dark/80 rounded px-1 py-0.5 min-w-0">
-              <div id="detailMetricLabel" class="text-[9px] text-slate-400">총 비거리</div>
-              <div id="detailDistance" class="font-mono font-extrabold text-[11px] text-amber-400 whitespace-nowrap">294.8m</div>
+          <div class="mt-2 pt-2 border-t border-pga-border grid grid-cols-[1fr_1fr_1.4fr] gap-1.5 text-center">
+            <div class="bg-pga-dark/80 rounded-lg px-1.5 py-1 min-w-0">
+              <div id="detailMetricLabel" class="text-[11px] text-slate-400">총 비거리</div>
+              <div id="detailDistance" class="font-mono font-extrabold text-[13px] text-amber-400 whitespace-nowrap">294.8m</div>
             </div>
-            <div class="bg-pga-dark/80 rounded px-1 py-0.5 min-w-0">
-              <div class="text-[9px] text-slate-400">격차</div>
-              <div id="detailDiff" class="font-mono font-bold text-[10px] text-emerald-400 whitespace-nowrap">LEADER</div>
+            <div class="bg-pga-dark/80 rounded-lg px-1.5 py-1 min-w-0">
+              <div class="text-[11px] text-slate-400">격차</div>
+              <div id="detailDiff" class="font-mono font-bold text-xs text-emerald-400 whitespace-nowrap">LEADER</div>
             </div>
-            <div class="bg-pga-dark/80 rounded px-1.5 py-0.5 min-w-0">
-              <div class="text-[9px] text-slate-400">일시</div>
-              <div id="detailDate" class="font-mono text-[9.5px] font-semibold text-slate-100 whitespace-nowrap">12-06 11:29</div>
+            <div class="bg-pga-dark/80 rounded-lg px-2 py-1 min-w-0">
+              <div class="text-[11px] text-slate-400">일시</div>
+              <div id="detailDate" class="font-mono text-[11.5px] font-semibold text-slate-100 whitespace-nowrap">12-06 11:29</div>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    <!-- 하단 리더보드 섹션 (컴팩트 축소) -->
-    <aside id="leaderboardSection" class="h-[27dvh] min-h-[155px] max-h-[32dvh] shrink-0 flex flex-col bg-pga-panel border-t border-pga-border shadow-2xl safe-bottom">
-      <div class="px-2.5 py-1.5 border-b border-pga-border broadcast-shine flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 shrink-0">
-          <i class="fa-solid fa-ranking-star text-amber-400 text-[11px]"></i>
-          <h2 id="leaderboardTitle" class="font-extrabold text-[11px] tracking-tight text-white">DRIVE BOARD</h2>
-          <span id="leaderboardCountBadge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-mono font-bold px-1.5 py-0 rounded-full">0</span>
-        </div>
-
-        <div class="relative flex-1 max-w-[160px]">
-          <i class="fa-solid fa-magnifying-glass absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 text-[9px]"></i>
-          <input id="searchInput" type="text" oninput="filterLeaderboard()" placeholder="검색..."
-                 class="w-full bg-pga-dark border border-pga-border focus:border-emerald-500 rounded-md pl-6 pr-2 py-0.5 text-[11px] text-white placeholder-slate-500 focus:outline-none" />
-        </div>
-
-        <button onclick="focusTopLandingZone()" class="text-[10px] text-amber-400 font-bold shrink-0 flex items-center gap-1">
-          <i class="fa-solid fa-crosshairs"></i>
-          <span id="footerFocusBtnText">1위 확대</span>
-        </button>
-      </div>
-
-      <div id="leaderboardList" class="flex-1 overflow-y-auto px-2 py-1.5 space-y-1"></div>
-    </aside>
   </main>
 
   <script>
     function getPlayerThumbnailUrl(userNo) {
-      if (!userNo) return;
+      if (!userNo) return '';
       const userNoStr = userNo.toString();
       const suffix = "_N";
       const folder = parseInt(userNoStr.slice(userNoStr.length - 2, userNoStr.length), 10);
@@ -650,12 +610,6 @@
 
       document.getElementById('hudBestLabel').textContent = isLongest ? '최고' : '1위';
       document.getElementById('hudAvgLabel').textContent = '평균';
-      document.getElementById('toggleTracersText').textContent = isLongest ? '궤적' : '핀선';
-      document.getElementById('toggleTracersIcon').className = isLongest ? 'fa-solid fa-bezier-curve text-[10px]' : 'fa-solid fa-ruler-combined text-[10px]';
-      document.getElementById('toggleGridText').textContent = isLongest ? '눈금' : '동심원';
-      document.getElementById('toggleGridIcon').className = isLongest ? 'fa-solid fa-ruler-horizontal text-[10px]' : 'fa-solid fa-bullseye text-[10px]';
-      document.getElementById('leaderboardTitle').textContent = isLongest ? 'DRIVE BOARD' : 'PIN BOARD';
-      document.getElementById('footerFocusBtnText').textContent = isLongest ? '1위 확대' : '핀 확대';
       document.getElementById('detailMetricLabel').textContent = isLongest ? '총 비거리' : '핀 거리';
 
       resetCamera();
@@ -729,7 +683,6 @@
       calculateCoordinates();
       updateHeaderStats();
       renderVisualizationGraphics();
-      renderLeaderboard();
 
       if (state.ranks.length > 0) {
         selectPlayer(state.ranks[0].userNo, false);
@@ -773,8 +726,8 @@
           const ctrlY = (state.teeY + landY) * 0.52;
 
           const isLeftSide = landX < state.teeX;
-          const badgeX = isLeftSide ? landX - 27 : landX + 27;
-          const badgeY = landY - 18;
+          const badgeX = isLeftSide ? landX - 42 : landX + 42;
+          const badgeY = landY - 26;
 
           const palette = AVATAR_PALETTES[index % AVATAR_PALETTES.length];
           const initial = (player.userNickname || player.userId || '?').trim().charAt(0);
@@ -808,7 +761,7 @@
           const landY = cy + Math.sin(angle) * radiusPx;
           const isLeftSide = Math.cos(angle) < -0.15;
 
-          const labelOffset = 51;
+          const labelOffset = 72;
           const badgeX = cx + Math.cos(angle) * (radiusPx + labelOffset);
           const badgeY = cy + Math.sin(angle) * (radiusPx + labelOffset);
 
@@ -959,7 +912,7 @@
         });
         ballGroup.addEventListener('click', (e) => {
           e.stopPropagation();
-          selectPlayer(player.userNo, true);
+          selectPlayer(player.userNo, false);
         });
 
         if (isSelected) {
@@ -982,24 +935,25 @@
         }));
         ballsLayer.appendChild(ballGroup);
 
-        // 배지 1.5배 스케일 적용
+        // 배지 렌더링 (그린 위/니어리스트 모드는 20% 축소: 2.25 * 0.8 = 1.8)
         if (state.options.showLabels || isSelected || isTop3) {
-          const badgeScale = 1.5;
-          const avatarR = 13.5 * badgeScale; // 20.25
-          const avatarDia = avatarR * 2; // 40.5
+          const badgeScale = isLongest ? 2.25 : 1.8;
+          const clipId = isLongest ? 'url(#avatarCircleClipLongest)' : 'url(#avatarCircleClipNearest)';
+          const avatarR = 13.5 * badgeScale;
+          const avatarDia = avatarR * 2;
 
           badgesLayer.appendChild(createSvgEl('line', {
             x1: player.landX.toFixed(1), y1: player.landY.toFixed(1),
             x2: player.badgeX.toFixed(1), y2: player.badgeY.toFixed(1),
             stroke: isSelected ? '#fbbf24' : 'rgba(255,255,255,0.55)',
-            'stroke-width': isSelected ? '2.4' : '1.5'
+            'stroke-width': isSelected ? '3.0' : '2.0'
           }));
 
-          const cardWidth = (isSelected ? 128 : 114) * badgeScale; // 192 / 171
-          const cardHeight = 34 * badgeScale; // 51
-          const cardRx = 17 * badgeScale; // 25.5
-          const cardOffsetX = player.isLeftSide ? -(cardWidth - 24) : -24;
-          const textStartX = player.isLeftSide ? -(cardWidth - 36) : 28.5;
+          const cardWidth = (isSelected ? 128 : 114) * badgeScale;
+          const cardHeight = 34 * badgeScale;
+          const cardRx = 17 * badgeScale;
+          const cardOffsetX = player.isLeftSide ? -(cardWidth - 16 * badgeScale) : -16 * badgeScale;
+          const textStartX = player.isLeftSide ? -(cardWidth - 24 * badgeScale) : 19 * badgeScale;
 
           const badgeGroup = createSvgEl('g', {
             class: 'cursor-pointer',
@@ -1008,7 +962,7 @@
           });
           badgeGroup.addEventListener('click', (e) => {
             e.stopPropagation();
-            selectPlayer(player.userNo, true);
+            selectPlayer(player.userNo, false);
           });
 
           const rankColor = player.rank === 1 ? '#fbbf24' : (player.rank === 2 ? '#e2e8f0' : (player.rank === 3 ? '#d97706' : '#10b981'));
@@ -1018,7 +972,7 @@
             x: cardOffsetX, y: -cardHeight / 2, width: cardWidth, height: cardHeight, rx: cardRx,
             fill: isSelected ? '#0f291e' : 'rgba(8, 20, 14, 0.92)',
             stroke: isSelected ? '#fbbf24' : (isTop1 ? '#f59e0b' : 'rgba(255,255,255,0.24)'),
-            'stroke-width': isSelected ? '2.6' : '1.6'
+            'stroke-width': isSelected ? '3.4' : '2.2'
           }));
 
           badgeGroup.appendChild(createSvgEl('circle', {
@@ -1028,34 +982,34 @@
           badgeGroup.appendChild(createSvgEl('image', {
             x: -avatarR, y: -avatarR, width: avatarDia, height: avatarDia,
             href: player.fallbackAvatarUrl,
-            'clip-path': 'url(#avatarCircleClip)',
+            'clip-path': clipId,
             preserveAspectRatio: 'xMidYMid slice'
           }));
 
           const realThumbImg = createSvgEl('image', {
             x: -avatarR, y: -avatarR, width: avatarDia, height: avatarDia,
             href: player.thumbnailUrl,
-            'clip-path': 'url(#avatarCircleClip)',
+            'clip-path': clipId,
             preserveAspectRatio: 'xMidYMid slice'
           });
           realThumbImg.addEventListener('error', function () { this.remove(); });
           badgeGroup.appendChild(realThumbImg);
 
           badgeGroup.appendChild(createSvgEl('circle', {
-            cx: 0, cy: 0, r: avatarR, fill: 'none', stroke: '#ffffff', 'stroke-width': '2.2'
+            cx: 0, cy: 0, r: avatarR, fill: 'none', stroke: '#ffffff', 'stroke-width': (1.33 * badgeScale).toFixed(1)
           }));
 
-          const rankCircleX = player.isLeftSide ? 15 : -15;
-          const rankCircleY = -15;
-          const rankCircleR = 7.5 * badgeScale; // 11.25
+          const rankCircleX = player.isLeftSide ? (10 * badgeScale) : -(10 * badgeScale);
+          const rankCircleY = -(10 * badgeScale);
+          const rankCircleR = 7.5 * badgeScale;
 
           badgeGroup.appendChild(createSvgEl('circle', {
             cx: rankCircleX, cy: rankCircleY, r: rankCircleR,
-            fill: rankColor, stroke: '#07110d', 'stroke-width': '1.8'
+            fill: rankColor, stroke: '#07110d', 'stroke-width': (1.06 * badgeScale).toFixed(1)
           }));
 
           const rankMiniText = createSvgEl('text', {
-            x: rankCircleX, y: rankCircleY + 4.2,
+            x: rankCircleX, y: rankCircleY + (2.8 * badgeScale),
             'text-anchor': 'middle', fill: rankTextColor,
             'font-size': (8.5 * badgeScale).toFixed(1), 'font-weight': '900', 'font-family': 'Inter'
           });
@@ -1066,14 +1020,14 @@
             ? player.userNickname.slice(0, 6) + '..'
             : player.userNickname;
           const nickText = createSvgEl('text', {
-            x: textStartX, y: -3, fill: '#ffffff',
+            x: textStartX, y: -(2 * badgeScale), fill: '#ffffff',
             'font-size': (10.5 * badgeScale).toFixed(1), 'font-weight': '700', 'font-family': 'Noto Sans KR'
           });
           nickText.textContent = displayNick;
           badgeGroup.appendChild(nickText);
 
           const distSubText = createSvgEl('text', {
-            x: textStartX, y: 15.75,
+            x: textStartX, y: (10.5 * badgeScale),
             fill: isSelected ? '#fbbf24' : '#34d399',
             'font-size': (10.2 * badgeScale).toFixed(1), 'font-weight': '800', 'font-family': 'JetBrains Mono'
           });
@@ -1093,82 +1047,6 @@
       return el;
     }
 
-    function renderLeaderboard() {
-      const listEl = document.getElementById('leaderboardList');
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const isLongest = state.mode === 'longest';
-
-      const filtered = state.plottedPlayers.filter(p =>
-        p.userNickname.toLowerCase().includes(query) ||
-        p.userId.toLowerCase().includes(query) ||
-        String(p.userNo).includes(query) ||
-        String(p.rank) === query
-      );
-
-      document.getElementById('leaderboardCountBadge').textContent = `${filtered.length}`;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="text-center py-4 text-slate-400 text-[11px]">일치하는 기록이 없습니다.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(player => {
-        const isSelected = player.userNo === state.selectedUserNo;
-        let rankBadgeHtml = '';
-
-        if (player.rank === 1) {
-          rankBadgeHtml = `<div class="w-5 h-5 rounded bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0">1</div>`;
-        } else if (player.rank === 2) {
-          rankBadgeHtml = `<div class="w-5 h-5 rounded bg-gradient-to-br from-slate-200 to-slate-400 text-slate-950 font-black text-[10px] flex items-center justify-center shrink-0">2</div>`;
-        } else if (player.rank === 3) {
-          rankBadgeHtml = `<div class="w-5 h-5 rounded bg-gradient-to-br from-amber-600 to-amber-800 text-white font-black text-[10px] flex items-center justify-center shrink-0">3</div>`;
-        } else {
-          rankBadgeHtml = `<div class="w-5 h-5 rounded bg-pga-dark border border-pga-border text-slate-300 font-mono font-bold text-[10px] flex items-center justify-center shrink-0">${player.rank}</div>`;
-        }
-
-        const formattedTime = formatRecordDate(player.recordDate);
-        const diffFormatted = player.rank === 1
-          ? '<span class="text-amber-400 font-bold">LEADER</span>'
-          : `<span class="text-slate-400">${player.diffFromLeader >= 0 ? '+' : ''}${player.diffFromLeader.toFixed(isLongest ? 1 : 2)}m</span>`;
-
-        const distDisplay = isLongest ? player.distance.toFixed(1) : player.distance.toFixed(2);
-
-        return `
-          <div id="leader-card-${player.userNo}"
-               onclick="selectPlayer(${player.userNo}, true)"
-               class="px-2 py-1 rounded-lg border transition flex items-center justify-between gap-2 active:scale-[0.99]
-               ${isSelected
-                 ? 'bg-emerald-950/85 border-amber-400'
-                 : 'bg-pga-card/75 border-pga-border'}">
-            <div class="flex items-center gap-1.5 min-w-0">
-              ${rankBadgeHtml}
-              <div class="w-6 h-6 rounded-full shrink-0 border border-white/25 overflow-hidden bg-pga-dark">
-                <img src="${player.thumbnailUrl}"
-                     alt="${escapeHtml(player.userNickname)}"
-                     onerror="this.onerror=null; this.src='${player.fallbackAvatarUrl}';"
-                     class="w-full h-full object-cover" />
-              </div>
-              <div class="min-w-0 flex items-center gap-1.5">
-                <span class="font-bold text-[11px] text-white truncate">${escapeHtml(player.userNickname)}</span>
-                <span class="text-[9.5px] text-slate-400 font-mono truncate">${formattedTime}</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-[9px] font-mono">${diffFormatted}</span>
-              <span class="font-mono font-extrabold text-[11px] ${isSelected || player.rank === 1 ? 'text-amber-400' : 'text-slate-100'}">
-                ${distDisplay}<span class="text-[9.5px] font-normal ml-0.5">m</span>
-              </span>
-            </div>
-          </div>
-        `;
-		//<span class="text-[9.5px] text-slate-400 font-mono truncate">${escapeHtml(player.userId)} · ${formattedTime}</span>
-      }).join('');
-    }
-
-    function filterLeaderboard() {
-      renderLeaderboard();
-    }
-
     function selectPlayer(userNo, shouldFocusCamera = false) {
       state.selectedUserNo = userNo;
       const player = state.plottedPlayers.find(p => p.userNo === userNo);
@@ -1177,10 +1055,6 @@
       const isLongest = state.mode === 'longest';
 
       renderVisualizationGraphics();
-      renderLeaderboard();
-
-      const cardEl = document.getElementById(`leader-card-${userNo}`);
-      if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
       const detailCard = document.getElementById('selectedPlayerCard');
       detailCard.classList.remove('hidden');
@@ -1195,11 +1069,10 @@
       const rankBadge = document.getElementById('detailRankBadge');
       rankBadge.textContent = `${player.rank}위`;
       rankBadge.className = player.rank === 1
-        ? 'px-1.5 py-0.2 rounded text-[10px] font-black bg-amber-400 text-slate-950 shrink-0'
-        : 'px-1.5 py-0.2 rounded text-[10px] font-black bg-emerald-500 text-slate-950 shrink-0';
+        ? 'px-2 py-0.5 rounded text-xs font-black bg-amber-400 text-slate-950 shrink-0'
+        : 'px-2 py-0.5 rounded text-xs font-black bg-emerald-500 text-slate-950 shrink-0';
 
       document.getElementById('detailNickname').textContent = player.userNickname;
-      //document.getElementById('detailUserId').textContent = `${player.userId} · #${player.userNo}`;
       document.getElementById('detailDistance').textContent = isLongest
         ? `${player.distance.toFixed(1)}m`
         : `${player.distance.toFixed(2)}m`;
@@ -1224,7 +1097,6 @@
       state.selectedUserNo = null;
       document.getElementById('selectedPlayerCard').classList.add('hidden');
       renderVisualizationGraphics();
-      renderLeaderboard();
     }
 
     function focusTopLandingZone() {
@@ -1315,22 +1187,6 @@
         `translate(${state.camera.tx.toFixed(1)}, ${state.camera.ty.toFixed(1)}) scale(${state.camera.scale.toFixed(3)})`
       );
       document.getElementById('zoomLevelText').textContent = `${Math.round(state.camera.scale * 100)}%`;
-    }
-
-    function toggleOption(key) {
-      state.options[key] = !state.options[key];
-
-      const btnMap = {
-        showTracers: 'toggleTracersBtn',
-        showLabels: 'toggleLabelsBtn',
-        showDistanceGrid: 'toggleGridBtn'
-      };
-      const btn = document.getElementById(btnMap[key]);
-      btn.className = state.options[key]
-        ? 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-pga-dark/85 backdrop-blur border border-emerald-500/50 text-emerald-300 flex items-center gap-1 shadow'
-        : 'px-2 py-1 rounded-lg text-[11px] font-semibold bg-pga-dark/70 backdrop-blur border border-pga-border text-slate-500 flex items-center gap-1 shadow';
-
-      renderVisualizationGraphics();
     }
 
     function changeGender(gender) {
