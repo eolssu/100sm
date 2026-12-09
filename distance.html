@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>PGA 모바일 트래커 · 롱기 &amp; 니어</title>
+  <title>롱기 &amp; 니어 리더보드</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans KR & JetBrains Mono -->
@@ -265,12 +265,9 @@
               <stop offset="100%" stop-color="#042f1e" stop-opacity="0.48" />
             </radialGradient>
 
-            <!-- 아바타 원형 클립 (롱기스트: 30.375, 니어리스트/그린 위 20% 축소: 24.3) -->
-            <clipPath id="avatarCircleClipLongest">
+            <!-- 아바타 원형 클립 -->
+            <clipPath id="avatarCircleClip">
               <circle cx="0" cy="0" r="30.375" />
-            </clipPath>
-            <clipPath id="avatarCircleClipNearest">
-              <circle cx="0" cy="0" r="24.3" />
             </clipPath>
 
             <filter id="dropShadow" x="-30%" y="-30%" width="160%" height="160%">
@@ -288,8 +285,8 @@
           <g id="cameraGroup" transform="translate(0, 0) scale(1)">
             <rect x="-1500" y="-1500" width="4000" height="4500" fill="url(#roughPattern)" />
 
-            <!-- [A] 롱기스트 모드 페어웨이 -->
-            <g id="longestTerrainGroup">
+            <!-- [A] 롱기스트 모드 페어웨이 (50px 상향) -->
+            <g id="longestTerrainGroup" transform="translate(0, -50)">
               <path d="M 790,620 C 860,580 960,630 980,740 C 995,830 920,910 830,885 C 765,865 745,655 790,620 Z"
                     fill="url(#waterGrad)" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.35" opacity="0.82" />
               <path d="M 815,665 C 865,645 925,680 935,745" fill="none" stroke="#bae6fd" stroke-width="1.5" stroke-opacity="0.35" stroke-linecap="round" />
@@ -350,8 +347,8 @@
               </g>
             </g>
 
-            <!-- [B] 니어리스트 모드 그린 -->
-            <g id="nearestTerrainGroup" class="hidden">
+            <!-- [B] 니어리스트 모드 그린 (y=470 기준으로 추가 상향) -->
+            <g id="nearestTerrainGroup" class="hidden" transform="translate(0, -105)">
               <ellipse cx="500" cy="575" rx="680" ry="620" fill="none" stroke="#16462c" stroke-width="2" stroke-dasharray="12 8" opacity="0.6" />
               <g filter="url(#dropShadow)">
                 <path d="M 110,315 C 70,255 140,180 225,200 C 295,215 315,270 265,320 C 225,360 145,365 110,315 Z" fill="#a88b4a" />
@@ -403,37 +400,37 @@
           <span class="text-slate-400">드래그 · 줌</span>
         </div>
 
-        <!-- 선택 플레이어 컴팩트 상세 카드 (기존 대비 20% 확대) -->
-        <div id="selectedPlayerCard" class="hidden absolute bottom-2 right-2 z-20 w-[308px] max-w-[calc(100vw-1rem)] bg-pga-panel/95 backdrop-blur-md border border-amber-400/80 rounded-2xl p-2.5 shadow-2xl safe-bottom">
+        <!-- 선택 플레이어 컴팩트 상세 카드 (하단 중앙 팝업 · 수치 폰트 확대) -->
+        <div id="selectedPlayerCard" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[336px] max-w-[calc(100vw-1.5rem)] bg-pga-panel/95 backdrop-blur-md border border-amber-400/80 rounded-2xl p-3 shadow-2xl safe-bottom">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div id="detailAvatar" class="w-10 h-10 rounded-full overflow-hidden border border-white/30 shrink-0 bg-pga-card">
+              <div id="detailAvatar" class="w-11 h-11 rounded-full overflow-hidden border border-white/30 shrink-0 bg-pga-card">
                 <img id="detailAvatarImg" src="" alt="프로필" class="w-full h-full object-cover" />
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span id="detailRankBadge" class="px-2 py-0.5 rounded text-xs font-black bg-amber-400 text-slate-950 shrink-0"></span>
-                  <span id="detailNickname" class="font-bold text-sm text-white truncate"></span>
+                  <span id="detailNickname" class="font-bold text-base text-white truncate"></span>
                 </div>
               </div>
             </div>
             <button onclick="clearSelection()" class="text-slate-400 hover:text-white p-1.5 shrink-0">
-              <i class="fa-solid fa-xmark text-sm"></i>
+              <i class="fa-solid fa-xmark text-base"></i>
             </button>
           </div>
 
-          <div class="mt-2 pt-2 border-t border-pga-border grid grid-cols-[1fr_1fr_1.4fr] gap-1.5 text-center">
-            <div class="bg-pga-dark/80 rounded-lg px-1.5 py-1 min-w-0">
+          <div class="mt-2.5 pt-2 border-t border-pga-border grid grid-cols-[1fr_1fr_1.45fr] gap-1.5 text-center">
+            <div class="bg-pga-dark/80 rounded-lg px-1.5 py-0.0 min-w-0">
               <div id="detailMetricLabel" class="text-[11px] text-slate-400">총 비거리</div>
-              <div id="detailDistance" class="font-mono font-extrabold text-[13px] text-amber-400 whitespace-nowrap">294.8m</div>
+              <div id="detailDistance" class="font-mono font-extrabold text-[15px] text-amber-400 whitespace-nowrap">294.8m</div>
             </div>
-            <div class="bg-pga-dark/80 rounded-lg px-1.5 py-1 min-w-0">
+            <div class="bg-pga-dark/80 rounded-lg px-1.5 py-0.0 min-w-0">
               <div class="text-[11px] text-slate-400">격차</div>
-              <div id="detailDiff" class="font-mono font-bold text-xs text-emerald-400 whitespace-nowrap">LEADER</div>
+              <div id="detailDiff" class="font-mono font-bold text-[14px] text-emerald-400 whitespace-nowrap">LEADER</div>
             </div>
-            <div class="bg-pga-dark/80 rounded-lg px-2 py-1 min-w-0">
+            <div class="bg-pga-dark/80 rounded-lg px-2 py-0.0 min-w-0">
               <div class="text-[11px] text-slate-400">일시</div>
-              <div id="detailDate" class="font-mono text-[11.5px] font-semibold text-slate-100 whitespace-nowrap">12-06 11:29</div>
+              <div id="detailDate" class="font-mono text-[13.5px] font-bold text-slate-100 whitespace-nowrap">12-06 11:29</div>
             </div>
           </div>
         </div>
@@ -475,73 +472,6 @@
       return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
     }
 
-    const SAMPLE_LONGEST_MALE = {
-      status: 200,
-      message: "SUCCESS",
-      data: {
-        holeNo: 1,
-        courseName: "BAY",
-        ranks: [
-          { rank: 1, userNo: 5726286, userId: "nam50**", userNickname: "남뻐디", distance: 294.82, recordDate: "2026-12-06T11:29:28" },
-          { rank: 2, userNo: 1012793, userId: "suseo19**", userNickname: "아람아빵", distance: 288.45, recordDate: "2026-12-06T20:13:48" },
-          { rank: 3, userNo: 3104921, userId: "tiger_k**", userNickname: "스크린황제", distance: 283.19, recordDate: "2026-12-06T15:42:10" },
-          { rank: 4, userNo: 4029182, userId: "bryson7**", userNickname: "장타폭격기", distance: 279.64, recordDate: "2026-12-06T18:05:33" },
-          { rank: 5, userNo: 5192834, userId: "rory_mc**", userNickname: "로리맥길로이", distance: 275.30, recordDate: "2026-12-06T19:21:14" },
-          { rank: 6, userNo: 6182734, userId: "driver3**", userNickname: "300야드도전", distance: 271.12, recordDate: "2026-12-06T14:11:09" },
-          { rank: 7, userNo: 7192831, userId: "power_s**", userNickname: "파워스윙어", distance: 266.85, recordDate: "2026-12-06T16:50:41" },
-          { rank: 8, userNo: 8192034, userId: "single_m**", userNickname: "싱글플레이어", distance: 262.40, recordDate: "2026-12-06T21:03:55" }
-        ]
-      }
-    };
-
-    const SAMPLE_LONGEST_FEMALE = {
-      status: 200,
-      message: "SUCCESS",
-      data: {
-        holeNo: 1,
-        courseName: "BAY",
-        ranks: [
-          { rank: 1, userNo: 8821011, userId: "lpga_q**", userNickname: "필드의여왕", distance: 246.40, recordDate: "2026-12-06T13:12:40" },
-          { rank: 2, userNo: 8821012, userId: "nelly_k**", userNickname: "장타여신", distance: 238.15, recordDate: "2026-12-06T16:28:15" },
-          { rank: 3, userNo: 8821013, userId: "birdie_s**", userNickname: "버디요정", distance: 231.80, recordDate: "2026-12-06T19:04:51" },
-          { rank: 4, userNo: 8821014, userId: "sweet_s**", userNickname: "스윗스윙", distance: 224.55, recordDate: "2026-12-06T14:55:20" },
-          { rank: 5, userNo: 8821015, userId: "green_l**", userNickname: "그린레이디", distance: 217.90, recordDate: "2026-12-06T18:39:07" }
-        ]
-      }
-    };
-
-    const SAMPLE_NEAREST_MALE = {
-      status: 200,
-      message: "SUCCESS",
-      data: {
-        holeNo: 8,
-        courseName: "BAY",
-        ranks: [
-          { rank: 1, userNo: 5726286, userId: "nam50**", userNickname: "남뻐디", distance: 1.0220245, recordDate: "2026-12-06T11:29:28" },
-          { rank: 2, userNo: 1012793, userId: "suseo19**", userNickname: "아람아빵", distance: 7.1533246, recordDate: "2026-12-06T20:13:48" },
-          { rank: 3, userNo: 3104921, userId: "tiger_k**", userNickname: "스크린황제", distance: 7.4891201, recordDate: "2026-12-06T15:42:10" },
-          { rank: 4, userNo: 4029182, userId: "eagle77**", userNickname: "이글사냥꾼", distance: 8.6412093, recordDate: "2026-12-06T18:05:33" },
-          { rank: 5, userNo: 5192834, userId: "nice_sh**", userNickname: "나이스샷프로", distance: 9.8124500, recordDate: "2026-12-06T19:21:14" },
-          { rank: 6, userNo: 6182734, userId: "golfzon**", userNickname: "백돌이탈출기", distance: 10.543210, recordDate: "2026-12-06T14:11:09" }
-        ]
-      }
-    };
-
-    const SAMPLE_NEAREST_FEMALE = {
-      status: 200,
-      message: "SUCCESS",
-      data: {
-        holeNo: 8,
-        courseName: "BAY",
-        ranks: [
-          { rank: 1, userNo: 8821011, userId: "lpga_q**", userNickname: "필드의여왕", distance: 1.482910, recordDate: "2026-12-06T13:12:40" },
-          { rank: 2, userNo: 8821012, userId: "birdie_s**", userNickname: "버디요정", distance: 3.891023, recordDate: "2026-12-06T16:28:15" },
-          { rank: 3, userNo: 8821013, userId: "sweet_p**", userNickname: "스윗퍼팅", distance: 5.620194, recordDate: "2026-12-06T19:04:51" },
-          { rank: 4, userNo: 8821014, userId: "green_l**", userNickname: "그린레이디", distance: 8.104921, recordDate: "2026-12-06T14:55:20" }
-        ]
-      }
-    };
-
     const AVATAR_PALETTES = [
       { bg: '#f59e0b', text: '#0f172a' },
       { bg: '#64748b', text: '#ffffff' },
@@ -579,11 +509,11 @@
         pinchStartScale: 1
       },
       teeX: 500,
-      teeY: 1055,
+      teeY: 1005,
       scaleMinMeters: 150,
       scaleMaxMeters: 310,
       greenCenterX: 500,
-      greenCenterY: 575,
+      greenCenterY: 470,
       greenRadiusPx: 365,
       maxMetersOnGreen: 20
     };
@@ -639,24 +569,15 @@
         const json = await response.json();
         if (json && json.data && Array.isArray(json.data.ranks)) {
           loadTournamentPayload(json);
-          showToast(`실시간 ${state.mode === 'longest' ? '롱기스트' : '니어리스트'} 데이터를 불러왔습니다.`, 'success');
+          //showToast(`실시간 ${state.mode === 'longest' ? '롱기스트' : '니어리스트'} 데이터를 불러왔습니다.`, 'success');
         } else {
           throw new Error('JSON 형식 오류');
         }
       } catch (error) {
-        const fallback = getCurrentSampleData();
-        loadTournamentPayload(fallback);
-        showToast('샘플 데이터를 표시합니다.', 'warning');
+        showToast('데이터를 불러오지 못했습니다.!!!', 'warning');
       } finally {
         refreshIcon.classList.remove('fa-spin');
       }
-    }
-
-    function getCurrentSampleData() {
-      if (state.mode === 'longest') {
-        return state.gender === 'F' ? SAMPLE_LONGEST_FEMALE : SAMPLE_LONGEST_MALE;
-      }
-      return state.gender === 'F' ? SAMPLE_NEAREST_FEMALE : SAMPLE_NEAREST_MALE;
     }
 
     function loadTournamentPayload(payload) {
@@ -692,8 +613,8 @@
     }
 
     function distanceToSvgY(meters) {
-      const topY = 195;
-      const bottomY = 985;
+      const topY = 145;
+      const bottomY = 935;
       const ratio = (meters - state.scaleMinMeters) / (state.scaleMaxMeters - state.scaleMinMeters);
       const clamped = Math.max(-0.05, Math.min(1.03, ratio));
       return bottomY - clamped * (bottomY - topY);
@@ -799,7 +720,7 @@
         if (isLongest) {
           for (let m = state.scaleMinMeters; m <= state.scaleMaxMeters; m += 20) {
             const y = distanceToSvgY(m);
-            if (y < 175 || y > 1005) continue;
+            if (y < 125 || y > 955) continue;
 
             const halfWidth = 148;
             const isMajor = (m % 40 === 0 || m === 250 || m === 300);
@@ -935,10 +856,11 @@
         }));
         ballsLayer.appendChild(ballGroup);
 
-        // 배지 렌더링 (그린 위/니어리스트 모드는 20% 축소: 2.25 * 0.8 = 1.8)
+        // 배지 렌더링 (롱기/니어 동일 크기 및 폭 0.85 적용)
         if (state.options.showLabels || isSelected || isTop3) {
-          const badgeScale = isLongest ? 2.25 : 1.8;
-          const clipId = isLongest ? 'url(#avatarCircleClipLongest)' : 'url(#avatarCircleClipNearest)';
+          const badgeScale = 2.25;
+          const widthScale = 0.85;
+          const clipId = 'url(#avatarCircleClip)';
           const avatarR = 13.5 * badgeScale;
           const avatarDia = avatarR * 2;
 
@@ -949,7 +871,7 @@
             'stroke-width': isSelected ? '3.0' : '2.0'
           }));
 
-          const cardWidth = (isSelected ? 128 : 114) * badgeScale;
+          const cardWidth = (isSelected ? 120 : 110) * badgeScale * widthScale;
           const cardHeight = 34 * badgeScale;
           const cardRx = 17 * badgeScale;
           const cardOffsetX = player.isLeftSide ? -(cardWidth - 16 * badgeScale) : -16 * badgeScale;
@@ -1141,8 +1063,9 @@
           const dist = getTouchDistance(e.touches[0], e.touches[1]);
           const nextScale = Math.min(Math.max(state.camera.pinchStartScale * (dist / state.camera.pinchStartDist), 0.75), 4.0);
           const ratio = nextScale / state.camera.scale;
+          const focusY = state.mode === 'nearest' ? state.greenCenterY : 515;
           state.camera.tx = 500 - (500 - state.camera.tx) * ratio;
-          state.camera.ty = 575 - (575 - state.camera.ty) * ratio;
+          state.camera.ty = focusY - (focusY - state.camera.ty) * ratio;
           state.camera.scale = nextScale;
           applyCameraTransform();
         }
@@ -1158,9 +1081,10 @@
       const prevScale = state.camera.scale;
       const nextScale = Math.min(Math.max(prevScale * factor, 0.75), 4.0);
       const ratio = nextScale / prevScale;
+      const focusY = state.mode === 'nearest' ? state.greenCenterY : 525;
 
       state.camera.tx = 500 - (500 - state.camera.tx) * ratio;
-      state.camera.ty = 575 - (575 - state.camera.ty) * ratio;
+      state.camera.ty = focusY - (focusY - state.camera.ty) * ratio;
       state.camera.scale = nextScale;
 
       applyCameraTransform();
@@ -1169,7 +1093,7 @@
     function animateCameraTo(svgX, svgY, targetScale) {
       state.camera.scale = targetScale;
       state.camera.tx = 500 - svgX * targetScale;
-      state.camera.ty = 575 - svgY * targetScale;
+      state.camera.ty = (state.mode === 'nearest' ? state.greenCenterY : 525) - svgY * targetScale;
       applyCameraTransform();
     }
 
