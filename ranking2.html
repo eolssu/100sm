@@ -1,319 +1,997 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06120d">
-<title>백스모 개인전 랭킹보드</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#06120d; --panel:#0c1f17; --card:#102a20; --line:#1d4132;
-  --text:#ecfdf5; --mute:#7fa594; --em:#34d399; --em2:#10b981;
-  --gold:#fbbf24; --silver:#cbd5e1; --bronze:#e08a3c; --accent:var(--gold);
-  --sans:'Noto Sans KR',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
-}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100%}
-body{background:
-  radial-gradient(120% 60% at 50% -10%,rgba(16,185,129,.28),transparent 60%),
-  radial-gradient(80% 40% at 100% 0%,rgba(251,191,36,.10),transparent 60%),var(--bg);
-  background-attachment:fixed;
-  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 76px)}
-.wrap{max-width:480px;margin:0 auto;padding:0 8px}
-button,a{font:inherit;color:inherit}
-button{border:0;background:none;cursor:pointer}
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>백스모 개인전 랭킹보드</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #07120e;
+            --bg-panel: rgba(11, 23, 19, 0.88);
+            --bg-card: rgba(17, 34, 28, 0.76);
+            --bg-card-hover: rgba(24, 48, 39, 0.92);
+            --border-subtle: rgba(167, 243, 208, 0.14);
+            --border-strong: rgba(52, 211, 153, 0.35);
+            --accent-emerald: #10b981;
+            --accent-mint: #34d399;
+            --accent-lime: #a3e635;
+            --gold: #fbbf24;
+            --silver: #cbd5e1;
+            --bronze: #d97706;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --page-bg:
+                radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.18), transparent 52%),
+                radial-gradient(circle at 85% 12%, rgba(251, 191, 36, 0.1), transparent 48%),
+                linear-gradient(180deg, #091712 0%, var(--bg-deep) 100%);
+        }
 
-/* title */
-.title{margin:0px 2px 6px}
-.title-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-.title small{display:flex;align-items:center;gap:6px;color:var(--accent);font-weight:800;letter-spacing:.14em;font-size:11px}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pd 1.8s infinite ease-in-out}
-@keyframes pd{50%{opacity:.4;transform:scale(.8)}}
-.title h1{width:100%;font-size:clamp(20px,6.4vw,24px);font-weight:700;letter-spacing:0.0em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 0 0 0}
-.link{display:inline-flex;align-items:center;gap:5px;flex:none;padding:6px 14px;border-radius:14px;font-size:14px;font-weight:700;
-  color:var(--em);background:var(--panel);border:1px solid var(--line);text-decoration:none;transition:.18s}
-.link:active{background:var(--em2);color:#03130c}
-.spot{display:flex;align-items:stretch;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.spot-c{padding:6px 14px 6px 11px;display:flex;flex-direction:column;justify-content:center}
-.spot-c span{font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
-.spot-c b{font-size:14px;font-weight:900;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.spot-h{padding:6px 11px;display:grid;place-items:center;background:var(--accent);font-size:14px}
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-/* sticky filter */
-.top{position:sticky;top:0;z-index:10;padding:4px 0 4px;background:linear-gradient(var(--bg) 78%,transparent)}
-.filters{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px;overflow-x:auto;scrollbar-width:none}
-.filters::-webkit-scrollbar{display:none}
-.fbtn{flex:1 0 auto;padding:6px 14px;border-radius:11px;font-weight:900;font-size:13px;color:var(--mute);white-space:nowrap;transition:background .2s,color .2s}
-.fbtn.on{background:var(--accent);color:#06120d}
-.lh{display:flex;justify-content:space-between;padding:6px 12px 0;font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
+        html {
+            min-height: 100%;
+            background-color: var(--bg-deep);
+        }
 
-/* list */
-.list{list-style:none;display:flex;flex-direction:column;gap:2px;padding:4px 0 8px}
-.row{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:16px;cursor:pointer;
-  opacity:0;transform:translateY(10px);animation:in .45s forwards cubic-bezier(.2,.8,.2,1);transition:background .18s,border-color .18s}
-@keyframes in{to{opacity:1;transform:none}}
-.row.open{border-color:color-mix(in srgb,var(--em) 45%,var(--line));background:var(--card)}
-.row.top-1,.row.top-2,.row.top-3{--c:var(--gold);
-  background:linear-gradient(105deg,color-mix(in srgb,var(--c) 17%,var(--panel)) 0%,var(--panel) 65%);
-  border-color:color-mix(in srgb,var(--c) 50%,var(--line))}
-.row.top-1{box-shadow:0 10px 28px -14px var(--c)}
-.row.top-2{--c:var(--silver)} .row.top-3{--c:var(--bronze)}
-.row.top-1::before,.row.top-2::before,.row.top-3::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
-.ov{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 12px;min-height:50px}
-.ol{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.rk{position:relative;overflow:hidden;flex:none;min-width:40px;height:40px;padding:0 6px;border-radius:12px;display:grid;place-items:center;
-  font-family:var(--mono);font-weight:800;font-size:15px;color:var(--mute);background:var(--card) center/cover no-repeat;border:2px solid var(--line)}
-.row.top-1 .rk,.row.top-2 .rk,.row.top-3 .rk{border-color:var(--c);color:var(--c)}
-.rk.has-thumb{color:#fff!important;text-shadow:0 1px 3px #000,0 0 8px #000;box-shadow:inset 0 0 0 100px rgba(6,18,13,.18)}
-.nm{min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row.top-1 .nm{font-weight:900}
-.gr{flex:none;height:22px;min-width:22px;padding:0 6px;border-radius:7px;display:inline-grid;place-items:center;font-size:11px;font-weight:800;border:1px solid transparent}
-.g-eagle{background:rgba(251,191,36,.15);color:#fde047;border-color:rgba(251,191,36,.45)}
-.g-hawk{background:rgba(248,113,113,.15);color:#fca5a5;border-color:rgba(248,113,113,.45)}
-.g-crane{background:rgba(52,211,153,.15);color:#6ee7b7;border-color:rgba(52,211,153,.45)}
-.g-magpie{background:rgba(96,165,250,.15);color:#93c5fd;border-color:rgba(96,165,250,.45)}
-.g-default{background:rgba(148,163,184,.13);color:#cbd5e1;border-color:rgba(148,163,184,.3)}
-.sc{flex:none;font-family:var(--mono);font-weight:800;font-size:21px;line-height:1;letter-spacing:-.03em;color:var(--em);text-align:right}
-.row.top-1 .sc,.row.top-2 .sc,.row.top-3 .sc{color:var(--c)}
-.sc span{font-family:var(--sans);font-size:11px;font-weight:700;color:var(--mute);margin-left:2px;letter-spacing:0}
+        body {
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            background: var(--page-bg);
+            background-attachment: fixed;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
 
-/* detail */
-.det{display:none;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 12px;background:rgba(3,12,8,.55);border-top:1px solid var(--line)}
-.row.open .det{display:grid}
-.dt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 10px}
-.dt span{display:block;font-size:11px;color:var(--mute);font-weight:500}
-.dt b{font-family:var(--mono);font-size:15px;font-weight:800}
+        /* 메인 보드 컨테이너 */
+        .board {
+            width: 100%;
+            min-height: 100dvh;
+            padding: 0 8px 64px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
 
-.msg{padding:18px 14px;text-align:center;color:var(--mute);font-size:14px}
-.sk{height:58px;border-radius:16px;background:linear-gradient(90deg,var(--panel) 25%,var(--card) 50%,var(--panel) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
-@keyframes sh{to{background-position:-200% 0}}
+        .board::before {
+            content: "";
+            position: fixed;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 15% 5%, rgba(211, 255, 199, 0.2), transparent 56%),
+                radial-gradient(circle at 85% 0%, rgba(255, 245, 178, 0.18), transparent 58%);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: 0;
+        }
 
-/* footer */
-.foot{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 0 calc(10px + env(safe-area-inset-bottom));
-  background:linear-gradient(transparent,var(--bg) 40%);}
-.foot .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--mute)}
-.pill{padding:6px 12px;border-radius:99px;font-weight:700;color:var(--em);background:var(--panel);border:1px solid var(--line)}
-</style>
+        .board-inner {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 상단 고정 영역 (전체 배경과 완전히 동일하게 연결) */
+        .sticky-top {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            margin: 0 -8px 4px;
+            padding: 8px 8px 0;
+            background: var(--page-bg);
+            background-attachment: fixed;
+            overflow: hidden;
+        }
+
+        .sticky-top::before {
+            content: "";
+            position: fixed;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 15% 5%, rgba(211, 255, 199, 0.2), transparent 56%),
+                radial-gradient(circle at 85% 0%, rgba(255, 245, 178, 0.18), transparent 58%);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 상단 방송 헤더 영역 */
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 12px;
+            padding-bottom: 6px;
+            margin-bottom: 2px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .title-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .broadcast-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: var(--accent-mint);
+            text-transform: uppercase;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--accent-mint);
+            box-shadow: 0 0 8px var(--accent-mint);
+            animation: pulseDot 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.82); }
+        }
+
+        .title {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .tag {
+            padding: 3px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(217, 119, 6, 0.28));
+            border: 1px solid rgba(251, 191, 36, 0.55);
+            color: #fde68a;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2);
+            text-align: center;
+        }
+
+        /* 롱기·니어 보드 이동 버튼 */
+        .distance-link-btn {
+            padding: 3px 11px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.34));
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            color: #a7f3d0;
+            text-decoration: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+            transition: all 0.18s ease;
+        }
+
+        .distance-link-btn:hover {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: #6ee7b7;
+            color: #03150e;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .distance-link-btn:active {
+            transform: translateY(0);
+        }
+
+        .distance-link-btn svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
+        }
+
+        /* 동적 그룹 필터 버튼 영역 */
+        .filter-group {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 2px;
+            padding: 4px;
+            background: rgba(5, 13, 10, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            flex: 1 1 auto;
+            min-width: 58px;
+            padding: 4px 10px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: center;
+        }
+
+        .filter-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: rgba(110, 231, 183, 0.5);
+            color: #03150e;
+            font-weight: 800;
+            box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+        }
+
+        /* 컬럼 헤더 바 */
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px 1px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* 랭킹 리스트 & 카드 */
+        .list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            padding: 2px 2px 6px;
+        }
+
+        .row {
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: var(--bg-card);
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .row:hover {
+            transform: translateY(-1px);
+            background: var(--bg-card-hover);
+            border-color: var(--border-strong);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .row.open {
+            border-color: var(--border-strong);
+            background: rgba(19, 39, 32, 0.92);
+        }
+
+        /* 1~3위 포디움 강조 스타일 */
+        .row.top-1 {
+            background: linear-gradient(105deg, rgba(251, 191, 36, 0.2) 0%, rgba(17, 34, 28, 0.85) 62%);
+            border-color: rgba(251, 191, 36, 0.55);
+            box-shadow: 0 4px 18px rgba(251, 191, 36, 0.14);
+        }
+
+        .row.top-1::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #fef08a, #f59e0b);
+        }
+
+        .row.top-2 {
+            background: linear-gradient(105deg, rgba(203, 213, 225, 0.16) 0%, rgba(17, 34, 28, 0.85) 62%);
+            border-color: rgba(203, 213, 225, 0.4);
+        }
+
+        .row.top-2::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #f8fafc, #94a3b8);
+        }
+
+        .row.top-3 {
+            background: linear-gradient(105deg, rgba(217, 119, 6, 0.18) 0%, rgba(17, 34, 28, 0.85) 62%);
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        .row.top-3::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #fdba74, #b45309);
+        }
+
+        /* 행 상단 메인 정보 영역 */
+        .row-overlay {
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 8px;
+            gap: 10px;
+        }
+
+        .overlay-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .overlay-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+        }
+
+        /* 순위 배지 (썸네일 배경 이미지 겸용) */
+        .rank-badge {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 6px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+            letter-spacing: 0.02em;
+            background-color: rgba(16, 185, 129, 0.16);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 1.5px solid rgba(52, 211, 153, 0.4);
+            color: var(--accent-mint);
+            flex: 0 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rank-badge.has-thumb {
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
+            box-shadow: inset 0 0 0 100px rgba(7, 18, 14, 0.15);
+        }
+
+        .row.top-1 .rank-badge {
+            background-color: #f59e0b;
+            border-color: #fef08a;
+            color: #1c1102;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.45);
+        }
+
+        .row.top-1 .rank-badge.has-thumb {
+            color: #fef08a;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.9);
+            box-shadow: inset 0 0 0 100px rgba(28, 17, 2, 0.15), 0 0 12px rgba(251, 191, 36, 0.45);
+        }
+
+        .row.top-2 .rank-badge {
+            background-color: #94a3b8;
+            border-color: #ffffff;
+            color: #0f172a;
+        }
+
+        .row.top-2 .rank-badge.has-thumb {
+            color: #f8fafc;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.9);
+            box-shadow: inset 0 0 0 100px rgba(15, 23, 42, 0.15);
+        }
+
+        .row.top-3 .rank-badge {
+            background-color: #d97706;
+            border-color: #ffedd5;
+            color: #1f0d02;
+        }
+
+        .row.top-3 .rank-badge.has-thumb {
+            color: #ffedd5;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.9);
+            box-shadow: inset 0 0 0 100px rgba(31, 13, 2, 0.15);
+        }
+
+        /* 플레이어 이름 */
+        .team-name {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #f8fafc;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .row.top-1 .team-name {
+            color: #fef9c3;
+        }
+
+        .row.top-2 .team-name {
+            color: #f1f5f9;
+        }
+
+        .row.top-3 .team-name {
+            color: #ffedd5;
+        }
+
+        /* 등급 배지 */
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 22px;
+            padding: 0 7px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+            border: 1px solid transparent;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .grade-badge.grade-eagle {
+            background: rgba(251, 191, 36, 0.16);
+            color: #fde047;
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+
+        .grade-badge.grade-hawk {
+            background: rgba(248, 113, 113, 0.16);
+            color: #fca5a5;
+            border-color: rgba(248, 113, 113, 0.45);
+        }
+
+        .grade-badge.grade-crane {
+            background: rgba(52, 211, 153, 0.16);
+            color: #6ee7b7;
+            border-color: rgba(52, 211, 153, 0.45);
+        }
+
+        .grade-badge.grade-magpie {
+            background: rgba(96, 165, 250, 0.16);
+            color: #93c5fd;
+            border-color: rgba(96, 165, 250, 0.45);
+        }
+
+        .grade-badge.grade-default {
+            background: rgba(148, 163, 184, 0.14);
+            color: #cbd5e1;
+            border-color: rgba(148, 163, 184, 0.3);
+        }
+
+        /* 점수 영역 */
+        .team-score {
+            font-family: 'Oswald', 'Noto Sans KR', sans-serif;
+            font-weight: 700;
+            font-size: 22px;
+            line-height: 1;
+            text-align: right;
+            color: var(--accent-lime);
+            letter-spacing: 0.01em;
+        }
+
+        .row.top-1 .team-score {
+            color: #fde047;
+            text-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+        }
+
+        .row.top-2 .team-score {
+            color: #e2e8f0;
+            text-shadow: 0 0 10px rgba(203, 213, 225, 0.25);
+        }
+
+        .row.top-3 .team-score {
+            color: #fdba74;
+            text-shadow: 0 0 10px rgba(217, 119, 6, 0.28);
+        }
+
+        .team-score span {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
+
+        /* 펼쳐지는 상세 스탯 영역 */
+        .members {
+            padding: 10px 12px 12px;
+            display: none;
+            background: rgba(5, 13, 10, 0.62);
+            border-top: 1px solid rgba(52, 211, 153, 0.16);
+        }
+
+        .row.open .members {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .members-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            table-layout: fixed;
+        }
+
+        .members-table th,
+        .members-table td {
+            padding: 7px 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .members-table tr:last-child th,
+        .members-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .members-table th {
+            font-weight: 600;
+            font-size: 12px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.02);
+            width: 25%;
+        }
+
+        .members-table td {
+            font-family: 'Oswald', 'Noto Sans KR', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        /* 하단 고정 요약 푸터 */
+        .footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 20;
+            padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid var(--border-subtle);
+            background: var(--page-bg);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            overflow: hidden;
+        }
+
+        .footer::before {
+            content: "";
+            position: fixed;
+            inset: -40%;
+            background:
+                radial-gradient(circle at 15% 5%, rgba(211, 255, 199, 0.2), transparent 56%),
+                radial-gradient(circle at 85% 0%, rgba(255, 245, 178, 0.18), transparent 58%);
+            opacity: 0.45;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+            color: #a7f3d0;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+    </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="title">
-    <h1 id="board-title">백스모 개인전 랭킹보드</h1>
-    <div class="title-row">
-      <div class="spot">
-        <div class="spot-h">🏆</div>
-        <div class="spot-c"><b id="board-season">Season</b></div>
-      </div>
-      <a class="link" href="https://eolssu.github.io/100sm/distance.html">🔥 롱기·니어 보드 ›</a>
+<div class="board">
+    <div class="board-inner">
+        <div class="sticky-top">
+            <div class="board-header">
+                <div class="title-group">
+                    <div class="broadcast-eyebrow">
+                        <span class="live-dot"></span>
+                        <span>개인전 리더보드</span>
+                    </div>
+                    <div class="title" id="board-title">백스모 개인전 랭킹보드</div>
+                </div>
+                <div class="header-actions">
+                    <div class="tag" id="board-season">Season</div>
+                    <a class="distance-link-btn" href="https://eolssu.github.io/100sm/distance.html">
+                        <span>롱기·니어 보드</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 동적 그룹 필터 버튼 컨테이너 -->
+            <div class="filter-group" id="filter-group"></div>
+
+            <div class="list-header">
+                <span>RANK / PLAYER</span>
+                <span>SCORE</span>
+            </div>
+        </div>
+
+        <ul class="list" id="ranking-list"></ul>
+
+        <div class="footer">
+            <span class="pill" id="total-score"></span>
+            <span>행 클릭 시 상세 기록 확인</span>
+        </div>
     </div>
-  </div>
-
-  <div class="top">
-    <div class="filters" id="filter-group"></div>
-    <div class="lh"><span>RANK / PLAYER</span><span>SCORE</span></div>
-  </div>
-
-  <ul class="list" id="ranking-list"></ul>
 </div>
 
-<div class="foot"><div class="wrap">
-  <span class="pill" id="total-score"></span>
-  <span>행 클릭 시 상세 기록 확인</span>
-</div></div>
-
 <script>
-const rankingList = document.getElementById("ranking-list");
-const filterGroupContainer = document.getElementById("filter-group");
-let originalData = [];
-let currentFilter = "ALL";
+    const rankingList = document.getElementById("ranking-list");
+    const filterGroupContainer = document.getElementById("filter-group");
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    let originalData = [];
+    let currentFilter = "ALL";
 
-function getPlayerThumbnailUrl(userNo) {
-  if (!userNo) return;
-  const userNoStr = userNo.toString();
-  const folder = parseInt(userNoStr.slice(userNoStr.length - 2), 10);
-  return `https://i.gzcdn.net/nickimage/${folder}/${userNoStr}_N.jpg?dummy=${new Date().getTime()}`;
-}
+    function getPlayerThumbnailUrl(userNo) {
+        if (!userNo) return;
+        const userNoStr = userNo.toString();
+        const suffix = "_N";
+        const folder = parseInt(userNoStr.slice(userNoStr.length - 2, userNoStr.length), 10);
+        return `https://i.gzcdn.net/nickimage/${folder}/${userNoStr}${suffix}.jpg?dummy=${new Date().getTime()}`;
+    }
 
-function applyRankBadgeThumbnail(badgeEl, golfzonNo) {
-  const thumbUrl = getPlayerThumbnailUrl(golfzonNo);
-  if (!thumbUrl) return;
-  const tester = new Image();
-  tester.onload = () => {
-    badgeEl.style.backgroundImage = `url("${thumbUrl}")`;
-    badgeEl.classList.add("has-thumb");
-  };
-  tester.src = thumbUrl;
-}
+    function applyRankBadgeThumbnail(badgeEl, golfzonNo) {
+        const thumbUrl = getPlayerThumbnailUrl(golfzonNo);
+        if (!thumbUrl) return;
 
-function showSkeleton() {
-  document.getElementById("total-score").textContent = "데이터 수신 중...";
-  rankingList.innerHTML = Array(7).fill('<li class="sk"></li>').join("");
-}
+        const tester = new Image();
+        tester.onload = () => {
+            badgeEl.style.backgroundImage = `url("${thumbUrl}")`;
+            badgeEl.classList.add("has-thumb");
+        };
+        tester.src = thumbUrl;
+    }
 
-function showMessage(text) {
-  rankingList.innerHTML = `<li class="row" style="opacity:1;transform:none;cursor:default"><div class="msg">${text}</div></li>`;
-}
+    async function loadSoloBattleData() {
+        document.getElementById("total-score").textContent = "데이터 수신 중...";
+        rankingList.innerHTML = `
+            <li class="row">
+                <div class="row-overlay">
+                    <div class="overlay-left">
+                        <div class="rank-badge">…</div>
+                        <div class="team-name">리더보드 데이터를 불러오는 중입니다...</div>
+                    </div>
+                    <div class="overlay-right">
+                        <div class="team-score">-</div>
+                    </div>
+                </div>
+            </li>
+        `;
 
-async function loadSoloBattleData() {
-  showSkeleton();
-  try {
-    const res = await fetch("https://script.google.com/macros/s/AKfycbw5pJyBDnDT7JvRrBPlUKY1ILDTONyI0QFfu_MsBcXP1AQY0566v31Ur0ytAjTyw4iJTg/exec?action=soloBattleData");
-    if (!res.ok) throw new Error("API 응답 오류");
-    const payload = await res.json();
-    originalData = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : [];
+        try {
+            const res = await fetch("https://script.google.com/macros/s/AKfycbw5pJyBDnDT7JvRrBPlUKY1ILDTONyI0QFfu_MsBcXP1AQY0566v31Ur0ytAjTyw4iJTg/exec?action=soloBattleData");
+            if (!res.ok) {
+                throw new Error("API 응답 오류");
+            }
+            const payload = await res.json();
+            originalData = Array.isArray(payload)
+                ? payload
+                : Array.isArray(payload?.data)
+                    ? payload.data
+                    : [];
 
-    const seasonText = payload?.season, titleText = payload?.title;
-    if (typeof seasonText === "string" && seasonText.trim()) document.getElementById("board-season").textContent = seasonText.trim();
-    if (typeof titleText === "string" && titleText.trim()) document.getElementById("board-title").textContent = titleText.trim();
+            const seasonText = payload?.season;
+            const titleText = payload?.title;
+            if (typeof seasonText === "string" && seasonText.trim()) {
+                document.getElementById("board-season").textContent = seasonText.trim();
+            }
+            if (typeof titleText === "string" && titleText.trim()) {
+                document.getElementById("board-title").textContent = titleText.trim();
+            }
 
-    buildFilterButtons();
-    renderList();
-  } catch (e) {
-    console.error(e);
-    document.getElementById("total-score").textContent = "연결 실패";
-    showMessage("데이터를 불러오지 못했습니다.");
-  }
-}
+            buildFilterButtons();
+            renderList();
 
-function buildFilterButtons() {
-  const groups = Array.from(new Set(
-    originalData.map(item => item?.group ? String(item.group).trim() : "").filter(g => g !== "")
-  ));
-  filterGroupContainer.innerHTML = "";
-  if (groups.length <= 1) { filterGroupContainer.style.display = "none"; return; }
-  filterGroupContainer.style.display = "flex";
+        } catch (e) {
+            console.error(e);
+            document.getElementById("total-score").textContent = "연결 실패";
+            rankingList.innerHTML = `<li class="row"><div class="row-overlay"><div class="overlay-left"><div class="team-name">데이터를 불러오지 못했습니다.</div></div></div></li>`;
+        }
+    }
 
-  const mk = (label, key, on) => {
-    const b = document.createElement("button");
-    b.className = "fbtn" + (on ? " on" : "");
-    b.textContent = label;
-    b.addEventListener("click", () => setGroupFilter(key, b));
-    filterGroupContainer.appendChild(b);
-  };
-  mk("전체", "ALL", true);
-  groups.forEach(g => mk(g, g, false));
-}
+    function buildFilterButtons() {
+        const groups = Array.from(
+            new Set(
+                originalData
+                    .map(item => item?.group ? String(item.group).trim() : "")
+                    .filter(group => group !== "")
+            )
+        );
 
-function setGroupFilter(group, btn) {
-  currentFilter = group;
-  filterGroupContainer.querySelectorAll(".fbtn").forEach(b => b.classList.remove("on"));
-  if (btn) btn.classList.add("on");
-  renderList();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
+        filterGroupContainer.innerHTML = "";
 
-function renderList() {
-  const filtered = originalData.filter(item => currentFilter === "ALL" || String(item?.group ?? "").trim() === currentFilter);
+        if (groups.length <= 1) {
+            filterGroupContainer.style.display = "none";
+            return;
+        }
 
-  const sorted = [...filtered].sort((a, b) => {
-    const diff = Math.round(Number(a.score) * 10) - Math.round(Number(b.score) * 10);
-    if (diff !== 0) return diff;
-    return Number(b.gHandy) - Number(a.gHandy);
-  });
+        filterGroupContainer.style.display = "flex";
 
-  const golfRanks = [];
-  let golfRank = 1;
-  for (let i = 0; i < sorted.length; i++) {
-    const prev = sorted[i - 1], curr = sorted[i];
-    const same = i > 0 && Number(curr.score) === Number(prev.score) && Number(curr.gHandy) === Number(prev.gHandy);
-    if (i > 0 && !same) golfRank = i + 1;
-    golfRanks.push(golfRank);
-  }
+        const allBtn = document.createElement("button");
+        allBtn.className = "filter-btn active";
+        allBtn.textContent = "전체";
+        allBtn.addEventListener("click", () => setGroupFilter("ALL", allBtn));
+        filterGroupContainer.appendChild(allBtn);
 
-  const isTiedAt = sorted.map((p, i) => {
-    const s = Number(p.score), h = Number(p.gHandy);
-    const prevSame = i > 0 && Number(sorted[i - 1].score) === s && Number(sorted[i - 1].gHandy) === h;
-    const nextSame = i < sorted.length - 1 && Number(sorted[i + 1].score) === s && Number(sorted[i + 1].gHandy) === h;
-    return prevSame || nextSame;
-  });
+        groups.forEach(groupName => {
+            const btn = document.createElement("button");
+            btn.className = "filter-btn";
+            btn.textContent = groupName;
+            btn.addEventListener("click", () => setGroupFilter(groupName, btn));
+            filterGroupContainer.appendChild(btn);
+        });
+    }
 
-  const totalScore = sorted.reduce((sum, p) => sum + Number(p.score || 0), 0);
-  const avgScore = sorted.length ? totalScore / sorted.length : 0;
-  document.getElementById("total-score").textContent = `참가자 ${sorted.length}명 · 평균 ${avgScore.toFixed(1)}점`;
+    function setGroupFilter(group, btnElement) {
+        currentFilter = group;
 
-  rankingList.innerHTML = "";
-  if (sorted.length === 0) { showMessage("해당 조건의 참가자가 없습니다."); return; }
+        const allBtns = filterGroupContainer.querySelectorAll('.filter-btn');
+        allBtns.forEach(btn => btn.classList.remove('active'));
+        if (btnElement) btnElement.classList.add('active');
 
-  const fmt = v => {
-    if (v === null || v === undefined || v === "") return "-";
-    const n = Number(v);
-    return Number.isFinite(n) ? n.toLocaleString() : "-";
-  };
-  const fmtSigned = v => {
-    if (v === null || v === undefined || v === "") return "-";
-    const n = Number(v);
-    return Number.isFinite(n) ? `${n > 0 ? "+" : ""}${n.toLocaleString()}` : "-";
-  };
+        renderList();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-  sorted.forEach((player, index) => {
-    const li = document.createElement("li");
-    li.className = "row";
-    li.style.animationDelay = Math.min(index, 12) * 40 + "ms";
-    if (index < 3) li.classList.add("top-" + (index + 1));
+    function renderList() {
+        const filteredData = originalData.filter(item => {
+            if (currentFilter === "ALL") return true;
+            return String(item?.group ?? "").trim() === currentFilter;
+        });
 
-    const rankBadge = document.createElement("div");
-    rankBadge.className = "rk";
-    rankBadge.textContent = isTiedAt[index] ? `T${golfRanks[index]}` : String(golfRanks[index]);
-    applyRankBadgeThumbnail(rankBadge, player?.golfzonNo);
+        const sorted = [...filteredData].sort((a, b) => {
+            const scoreA = Math.round(Number(a.score) * 10);
+            const scoreB = Math.round(Number(b.score) * 10);
+            const scoreDiff = scoreA - scoreB;
+            if (scoreDiff !== 0) return scoreDiff;
+            return Number(b.gHandy) - Number(a.gHandy);
+        });
 
-    const name = document.createElement("div");
-    name.className = "nm";
-    name.textContent = `${player?.carrotName ?? "-"} (${player?.golfzonName ?? "-"})`;
+        const golfRanks = [];
+        let golfRank = 1;
+        for (let i = 0; i < sorted.length; i++) {
+            const prev = sorted[i - 1];
+            const curr = sorted[i];
+            const isSameScoreAndHandy = i > 0
+                && Number(curr.score) === Number(prev.score)
+                && Number(curr.gHandy) === Number(prev.gHandy);
+            if (i > 0 && !isSameScoreAndHandy) {
+                golfRank = i + 1;
+            }
+            golfRanks.push(golfRank);
+        }
 
-    const grade = String(player?.grade ?? "");
-    let label = "참";
-    const gb = document.createElement("div");
-    gb.className = "gr";
-    if (grade.includes("독수리"))      { gb.classList.add("g-eagle");  label = "독"; }
-    else if (grade.includes("매"))     { gb.classList.add("g-hawk");   label = "매"; }
-    else if (grade.includes("학"))     { gb.classList.add("g-crane");  label = "학"; }
-    else if (grade.includes("까치"))   { gb.classList.add("g-magpie"); label = "까"; }
-    else gb.classList.add("g-default");
-    if (grade.includes("골드")) label += "골";
-    else if (grade.includes("실버")) label += "실";
-    else if (grade.includes("브론즈")) label += "브";
-    gb.textContent = label;
-    gb.title = grade || "등급";
-    gb.setAttribute("aria-label", grade || "등급");
+        const isTiedAt = sorted.map((p, i) => {
+            const score = Number(p.score);
+            const handy = Number(p.gHandy);
+            const prevSame = i > 0
+                && Number(sorted[i - 1].score) === score
+                && Number(sorted[i - 1].gHandy) === handy;
+            const nextSame = i < sorted.length - 1
+                && Number(sorted[i + 1].score) === score
+                && Number(sorted[i + 1].gHandy) === handy;
+            return prevSame || nextSame;
+        });
 
-    const score = document.createElement("div");
-    score.className = "sc";
-    const ps = Number(player?.score);
-    score.innerHTML = `${Number.isFinite(ps) ? ps.toFixed(1) : "-"}<span>점</span>`;
+        const totalScore = sorted.reduce((sum, p) => sum + Number(p.score || 0), 0);
+        const avgScore = sorted.length ? (totalScore / sorted.length) : 0;
+        document.getElementById("total-score").textContent =
+            `참가자 ${sorted.length}명 · 평균 ${avgScore.toFixed(1)}점`;
 
-    const ol = document.createElement("div");
-    ol.className = "ol";
-    ol.append(rankBadge, name, gb);
-    const ov = document.createElement("div");
-    ov.className = "ov";
-    ov.append(ol, score);
+        rankingList.innerHTML = "";
 
-    const rawCc = String(player?.ccStroke ?? "").trim();
-    const cc = rawCc ? rawCc.split(",").map(s => s.trim()) : [];
-    const tiles = [
-      ["스트로크", fmtSigned(player?.stroke)],
-      ["라운드수", fmt(player?.roundCount)],
-      ["대회전 핸디", fmt(player?.gHandy)],
-      ["여성 보정치", fmt(player?.gRevision)]
-    ];
-    if (rawCc) tiles.push(["A코스", cc[0] || "-"], ["B코스", cc[1] || "-"]);
+        if (sorted.length === 0) {
+            rankingList.innerHTML = `<li class="row"><div class="row-overlay"><div class="overlay-left"><div class="team-name">해당 조건의 참가자가 없습니다.</div></div></div></li>`;
+            return;
+        }
 
-    const det = document.createElement("div");
-    det.className = "det";
-    det.innerHTML = tiles.map(([k, v]) => `<div class="dt"><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+        sorted.forEach((player, index) => {
+            const li = document.createElement("li");
+            li.className = "row";
 
-    li.append(ov, det);
-    li.addEventListener("click", () => li.classList.toggle("open"));
-    rankingList.appendChild(li);
-  });
-}
+            if (index === 0) li.classList.add("top-1");
+            else if (index === 1) li.classList.add("top-2");
+            else if (index === 2) li.classList.add("top-3");
 
-loadSoloBattleData();
+            const rankBadge = document.createElement("div");
+            rankBadge.className = "rank-badge";
+            rankBadge.textContent = isTiedAt[index]
+                ? `T${golfRanks[index]}`
+                : String(golfRanks[index]);
+            applyRankBadgeThumbnail(rankBadge, player?.golfzonNo);
+
+            const score = document.createElement("div");
+            score.className = "team-score";
+            const playerScore = Number(player?.score);
+            const scoreText = Number.isFinite(playerScore)
+                ? playerScore.toFixed(1)
+                : "-";
+            score.innerHTML = `${scoreText}<span>점</span>`;
+
+            const overlay = document.createElement("div");
+            overlay.className = "row-overlay";
+
+            const overlayLeft = document.createElement("div");
+            overlayLeft.className = "overlay-left";
+
+            const name = document.createElement("div");
+            name.className = "team-name";
+            const carrotName = player?.carrotName ?? "-";
+            const golfzonName = player?.golfzonName ?? "-";
+            name.textContent = `${carrotName} (${golfzonName})`;
+
+            const grade = String(player?.grade ?? "");
+            let gradeEmoji = "참";
+            const gradeBadge = document.createElement("div");
+            gradeBadge.className = "grade-badge";
+            if (grade.includes("독수리")) {
+                gradeBadge.classList.add("grade-eagle");
+                gradeEmoji = "독";
+            } else if (grade.includes("매")) {
+                gradeBadge.classList.add("grade-hawk");
+                gradeEmoji = "매";
+            } else if (grade.includes("학")) {
+                gradeBadge.classList.add("grade-crane");
+                gradeEmoji = "학";
+            } else if (grade.includes("까치")) {
+                gradeBadge.classList.add("grade-magpie");
+                gradeEmoji = "까";
+            } else {
+                gradeBadge.classList.add("grade-default");
+            }
+
+            if (grade.includes("골드")) {
+                gradeEmoji += "골";
+            } else if (grade.includes("실버")) {
+                gradeEmoji += "실";
+            } else if (grade.includes("브론즈")) {
+                gradeEmoji += "브";
+            }
+
+            gradeBadge.textContent = gradeEmoji;
+            gradeBadge.title = grade || "등급";
+            gradeBadge.setAttribute("aria-label", grade || "등급");
+
+            overlayLeft.appendChild(rankBadge);
+            overlayLeft.appendChild(name);
+            overlayLeft.appendChild(gradeBadge);
+
+            const overlayRight = document.createElement("div");
+            overlayRight.className = "overlay-right";
+            overlayRight.appendChild(score);
+
+            overlay.appendChild(overlayLeft);
+            overlay.appendChild(overlayRight);
+
+            const membersBox = document.createElement("div");
+            membersBox.className = "members";
+
+            const formatNumber = (v) => {
+                const isEmpty = v === null || v === undefined || v === "";
+                if (isEmpty) return "-";
+                const num = Number(v);
+                if (!Number.isFinite(num)) return "-";
+                return num.toLocaleString();
+            };
+
+            const formatSignedNumber = (v) => {
+                const isEmpty = v === null || v === undefined || v === "";
+                if (isEmpty) return "-";
+                const num = Number(v);
+                if (!Number.isFinite(num)) return "-";
+                const sign = num > 0 ? "+" : "";
+                return `${sign}${num.toLocaleString()}`;
+            };
+
+            const rawCcStroke = String(player?.ccStroke ?? "").trim();
+            const hasCcStroke = rawCcStroke.length > 0;
+            const ccParts = hasCcStroke
+                ? rawCcStroke.split(",").map((part) => part.trim())
+                : [];
+            const ccStrokeRows = hasCcStroke
+                ? `
+                    <tr>
+                        <th>A코스</th><td>${ccParts[0] || "-"}</td>
+                        <th>B코스</th><td>${ccParts[1] || "-"}</td>
+                    </tr>
+                `
+                : "";
+
+            const details = document.createElement("table");
+            details.className = "members-table";
+            details.innerHTML = `
+                <tbody>
+                    <tr>
+                        <th>스트로크</th><td>${formatSignedNumber(player?.stroke)}</td>
+                        <th>라운드수</th><td>${formatNumber(player?.roundCount)}</td>
+                    </tr>
+                    <tr>
+                        <th>대회전 핸디</th><td>${formatNumber(player?.gHandy)}</td>
+                        <th>여성 보정치</th><td>${formatNumber(player?.gRevision)}</td>
+                    </tr>
+                    ${ccStrokeRows}
+                </tbody>
+            `;
+            membersBox.appendChild(details);
+
+            li.appendChild(overlay);
+            li.appendChild(membersBox);
+
+            li.addEventListener("click", () => {
+                li.classList.toggle("open");
+            });
+
+            rankingList.appendChild(li);
+        });
+    }
+
+    loadSoloBattleData();
 </script>
 </body>
 </html>
