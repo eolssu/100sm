@@ -107,7 +107,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="title">
     <div>
       <small id="eyebrow">LONGEST DRIVE</small>
-      <h1 id="h1">롱기스트 TOP 10</h1>
+      <h1 id="h1">롱기스트 10</h1>
     </div>
     <div class="spot">
       <div class="spot-c"><span>COURSE</span><b id="course">BAY</b></div>
@@ -127,11 +127,11 @@ const $ = id => document.getElementById(id);
 
 const DEMO = {
   longest:{
-    M:[['장타왕',294.8],['드라이버킹',291.2],['버디헌터',288.6],['핀포인트',285.1],['골프초보',281.9],['스윙마스터',279.4],['페어웨이',276.0],['이글샷',272.3],['라운딩러',268.8],['파세이브',265.5],['홀인원',260.1]],
-    F:[['레이디버디',241.3],['선샤인',238.9],['핑크드라이버',236.2],['클럽퀸',233.7],['스윙요정',230.4],['그린위의꽃',228.1],['버디공주',224.6],['이글여신',221.0],['티샷러버',217.5],['아이언걸',214.2]]},
+    M:[['장타왕',294.8],['드라이버킹',291.2]],
+    F:[['핑크드라이버',236.2],['클럽퀸',233.7]]},
   nearest:{
-    M:[['핀포인트',0.42],['버디헌터',0.87],['이글샷',1.35],['장타왕',2.10],['파세이브',2.64],['라운딩러',3.28],['스윙마스터',4.05],['골프초보',4.91],['페어웨이',5.77],['드라이버킹',6.30]],
-    F:[['선샤인',0.38],['레이디버디',0.95],['버디공주',1.52],['클럽퀸',2.20],['스윙요정',2.88],['핑크드라이버',3.41],['이글여신',4.10],['아이언걸',5.02],['그린위의꽃',5.93]]}
+    M:[['핀포인트',0.42],['버디헌터',0.87]],
+    F:[['레이디버디',0.95],['버디공주',1.52]]}
 };
 
 function avatarFallback(name, i){
@@ -217,7 +217,7 @@ function applyMode(){
   const l=S.mode==='longest';
   document.body.dataset.mode=S.mode;
   $('eyebrow').textContent=l?'LONGEST DRIVE':'NEAREST TO THE PIN';
-  $('h1').textContent=l?'롱기스트 TOP 10':'니어리스트 TOP 10';
+  $('h1').textContent=l?'롱기스트 10':'니어리스트 10';
 }
 
 async function getRanks(g){
