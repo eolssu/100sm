@@ -36,6 +36,8 @@ button{border:0;background:none;cursor:pointer}
 .link{display:inline-flex;align-items:center;gap:5px;flex:none;padding:6px 14px;border-radius:14px;font-size:14px;font-weight:700;
   color:var(--em);background:var(--panel);border:1px solid var(--line);text-decoration:none;transition:.18s}
 .link:active{background:var(--em2);color:#03130c}
+.link.disabled{opacity:.4;pointer-events:none;cursor:not-allowed;filter:grayscale(.6)}
+.link.disabled:active{background:var(--panel);color:var(--em)}
 .spot{display:flex;align-items:stretch;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .spot-c{padding:6px 14px 6px 11px;display:flex;flex-direction:column;justify-content:center}
 .spot-c span{font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
@@ -107,7 +109,7 @@ button{border:0;background:none;cursor:pointer}
         <div class="spot-h">🏆</div>
         <div class="spot-c"><b id="board-season">Season</b></div>
       </div>
-      <a class="link" href="https://eolssu.github.io/100sm/distance.html">🔥 롱기·🚩 니어</a>
+      <a class="link disabled" id="distance-link" role="link" aria-disabled="true" tabindex="-1" data-base="https://eolssu.github.io/100sm/distance.html">🔥 롱기·🚩 니어</a>
     </div>
   </div>
 
@@ -159,8 +161,31 @@ function showMessage(text) {
   rankingList.innerHTML = `<li class="row" style="opacity:1;transform:none;cursor:default"><div class="msg">${text}</div></li>`;
 }
 
+const distanceLink = document.getElementById("distance-link");
+
+function setDistanceLinkEnabled(tsCode) {
+  if (tsCode) {
+    const url = new URL(distanceLink.dataset.base);
+    url.searchParams.set("tsCode", tsCode);
+    distanceLink.href = url.toString();
+    distanceLink.classList.remove("disabled");
+    distanceLink.setAttribute("aria-disabled", "false");
+    distanceLink.removeAttribute("tabindex");
+  } else {
+    distanceLink.removeAttribute("href");
+    distanceLink.classList.add("disabled");
+    distanceLink.setAttribute("aria-disabled", "true");
+    distanceLink.setAttribute("tabindex", "-1");
+  }
+}
+
+distanceLink.addEventListener("click", e => {
+  if (!distanceLink.getAttribute("href")) e.preventDefault();
+});
+
 async function loadSoloBattleData() {
   showSkeleton();
+  setDistanceLinkEnabled(null);
   try {
     const res = await fetch("https://script.google.com/macros/s/AKfycbw5pJyBDnDT7JvRrBPlUKY1ILDTONyI0QFfu_MsBcXP1AQY0566v31Ur0ytAjTyw4iJTg/exec?action=soloBattleData");
     if (!res.ok) throw new Error("API 응답 오류");
@@ -171,10 +196,15 @@ async function loadSoloBattleData() {
     if (typeof seasonText === "string" && seasonText.trim()) document.getElementById("board-season").textContent = seasonText.trim();
     if (typeof titleText === "string" && titleText.trim()) document.getElementById("board-title").textContent = titleText.trim();
 
+    const tsCode = payload?.tsCode;
+    const tsCodeStr = (tsCode !== undefined && tsCode !== null) ? String(tsCode).trim() : "";
+    setDistanceLinkEnabled(tsCodeStr || null);
+
     buildFilterButtons();
     renderList();
   } catch (e) {
     console.error(e);
+    setDistanceLinkEnabled(null);
     document.getElementById("total-score").textContent = "연결 실패";
     showMessage("데이터를 불러오지 못했습니다.");
   }
