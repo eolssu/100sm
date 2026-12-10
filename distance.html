@@ -1,1185 +1,261 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>롱기 &amp; 니어 리더보드</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans KR & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06120d">
+<title>롱기 &amp; 니어 리더보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06120d; --panel:#0c1f17; --card:#102a20; --line:#1d4132;
+  --text:#ecfdf5; --mute:#7fa594; --em2:#10b981;
+  --gold:#fbbf24; --silver:#cbd5e1; --bronze:#e08a3c; --accent:var(--gold);
+  --m:#38bdf8; --f:#f472b6;
+  --sans:'Noto Sans KR',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+body[data-mode="nearest"]{--accent:#5eead4}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100%}
+body{background:
+  radial-gradient(120% 60% at 50% -10%,rgba(16,185,129,.28),transparent 60%),
+  radial-gradient(60% 40% at 0% 30%,rgba(56,189,248,.08),transparent 70%),
+  radial-gradient(60% 40% at 100% 30%,rgba(244,114,182,.08),transparent 70%),var(--bg);
+  padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 20px)}
+.wrap{max-width:480px;margin:0 auto;padding:0 12px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            pga: {
-              dark: '#07110d',
-              panel: '#0d1d16',
-              card: '#13281f',
-              border: '#1f3f31',
-              emerald: '#10b981',
-              gold: '#fbbf24',
-              silver: '#e2e8f0',
-              bronze: '#d97706',
-            }
-          }
-        }
-      }
-    };
-  </script>
+/* top bar */
+.top{position:sticky;top:0;z-index:10;padding:10px 0 8px;background:linear-gradient(var(--bg) 70%,transparent)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:3px;position:relative}
+.seg button{position:relative;z-index:1;padding:9px 16px;border-radius:11px;font-weight:900;font-size:14px;color:var(--mute);transition:color .2s}
+.seg button.on{color:#06120d}
+.seg .pill{position:absolute;top:3px;bottom:3px;left:3px;border-radius:11px;background:var(--accent);transition:transform .25s cubic-bezier(.3,.9,.3,1),background .25s}
 
-  <style>
-    html, body {
-      height: 100dvh;
-      overscroll-behavior: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+/* title + course/hole */
+.title{margin:12px 2px 14px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.title small{color:var(--accent);font-weight:800;letter-spacing:.14em;font-size:11px}
+.title h1{font-size:25px;font-weight:900;letter-spacing:-.02em;margin-top:2px}
+.spot{display:flex;align-items:stretch;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.spot-c{padding:6px 11px;display:flex;flex-direction:column;justify-content:center}
+.spot-c span,.spot-h span{font-size:9px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
+.spot-c b{font-size:16px;font-weight:900;letter-spacing:.02em}
+.spot-h{padding:6px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--accent);transition:background .25s}
+.spot-h b{font-family:var(--mono);font-size:22px;font-weight:800;line-height:1;color:#06120d}
+.spot-h span{color:#06120d;opacity:.7;margin-top:2px}
 
-    ::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #07110d;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1f3f31;
-      border-radius: 9999px;
-    }
+/* gender columns */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative}
+.cols::before{content:"";position:absolute;left:50%;top:44px;bottom:0;width:1px;background:linear-gradient(var(--line),transparent);transform:translateX(-.5px);pointer-events:none}
+.colh{display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:12px;font-weight:900;font-size:14px;
+  color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--g) 40%,var(--line))}
+.m{--g:var(--m)} .f{--g:var(--f)}
 
-    @keyframes tracerFlow {
-      0% { stroke-dashoffset: 48; }
-      100% { stroke-dashoffset: 0; }
-    }
-    .tracer-flow-anim {
-      stroke-dasharray: 12 12;
-      animation: tracerFlow 1.1s linear infinite;
-    }
+.cell{position:relative;overflow:hidden;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  opacity:0;transform:translateY(8px);animation:in .45s forwards cubic-bezier(.2,.8,.2,1)}
+@keyframes in{to{opacity:1;transform:none}}
+.cell.ph{visibility:hidden}
+.cell.none{display:grid;place-items:center;color:var(--mute);font-size:13px;padding:30px 0}
 
-    @keyframes ballRadar {
-      0% { transform: scale(0.85); opacity: 0.95; }
-      100% { transform: scale(2.5); opacity: 0; }
-    }
-    .ball-radar {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: ballRadar 1.6s ease-out infinite;
-    }
+/* hero (1위) */
+.hero{padding:12px 8px 12px;text-align:center;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--g) 18%,#12352a),#0b1f17 70%);
+  border-color:color-mix(in srgb,var(--g) 55%,var(--line));
+  box-shadow:0 10px 28px -14px var(--g)}
+.crown{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.1em;color:#06120d;background:var(--gold);padding:3px 8px;border-radius:99px}
+.av{border-radius:50%;object-fit:cover;background:var(--card);display:block;flex:none}
+.hero .av{width:60px;height:60px;margin:10px auto 6px;border:3px solid var(--g);box-shadow:0 0 0 4px color-mix(in srgb,var(--g) 22%,transparent)}
+.hero h2{font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.big{margin-top:6px;display:flex;justify-content:center;align-items:baseline;gap:2px;color:var(--g)}
+.big b{font-family:var(--mono);font-weight:800;font-size:32px;line-height:1;letter-spacing:-.05em}
+.big span{font-family:var(--mono);font-weight:700;font-size:14px;opacity:.85}
+.hero .date{font-size:11px;color:var(--mute);margin-top:5px}
 
-    @keyframes flagWave {
-      0%, 100% { transform: skewY(0deg) scaleX(1); }
-      50% { transform: skewY(-4deg) scaleX(0.95); }
-    }
-    .flag-animate {
-      transform-origin: 0% 50%;
-      animation: flagWave 2.6s ease-in-out infinite;
-    }
+/* rows 2~10 */
+.item{display:grid;grid-template-columns:16px 32px 1fr;align-items:center;gap:7px;padding:8px 9px}
+.rk{font-family:var(--mono);font-weight:800;font-size:14px;text-align:center;color:var(--mute)}
+.r2 .rk{color:var(--silver)} .r3 .rk{color:var(--bronze)}
+.item .av{width:32px;height:32px}
+.r2 .av{border:2px solid var(--silver)} .r3 .av{border:2px solid var(--bronze)}
+.nm{min-width:0}
+.nm b{display:block;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-family:var(--mono);margin-top:1px}
+.ds i{font-style:normal;font-weight:800;font-size:12.5px}
+.ds span{font-size:10px;font-weight:600;color:var(--mute)}
+.bar{position:absolute;left:0;bottom:0;height:3px;border-radius:0 3px 3px 0;width:0;
+  background:linear-gradient(90deg,transparent,var(--c,var(--g)));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.r2{--c:var(--silver)} .r3{--c:var(--bronze)}
 
-    @keyframes cupPulse {
-      0% { r: 7; opacity: 0.9; }
-      100% { r: 26; opacity: 0; }
-    }
-    .cup-pulse-ring {
-      animation: cupPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-    }
-
-    .broadcast-shine {
-      background: linear-gradient(120deg, rgba(16,185,129,0.12) 0%, rgba(251,191,36,0.09) 50%, rgba(16,185,129,0.12) 100%);
-    }
-
-    .no-select {
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-    }
-
-    .safe-top {
-      padding-top: max(0.1rem, env(safe-area-inset-top));
-    }
-    .safe-bottom {
-      padding-bottom: max(0.1rem, env(safe-area-inset-bottom));
-    }
-  </style>
+.sk{height:60px;border-radius:14px;background:linear-gradient(90deg,var(--panel) 25%,var(--card) 50%,var(--panel) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.foot{text-align:center;font-size:11px;color:var(--mute);margin-top:16px}
+.demo{color:var(--gold)}
+</style>
 </head>
-<body class="bg-pga-dark text-slate-100 font-sans antialiased overflow-hidden flex flex-col">
-
-  <!-- 상단 모바일 HUD 헤더 -->
-  <header class="bg-pga-panel/95 backdrop-blur-md border-b border-pga-border sticky top-1 z-30 safe-top shadow-lg">
-    <div class="px-3 py-0 flex items-center justify-between gap-2">
-      <!-- 좌측: 롱기/니어 스위치 + 코스/홀 -->
-      <div class="flex items-center gap-1.5 min-w-0">
-        <div class="flex bg-pga-dark p-0.5 rounded-lg border border-pga-border shrink-0">
-          <button id="btnModeLongest" onclick="switchTournamentMode('longest')"
-                  class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-xs transition">
-            <i class="fa-solid fa-fire-flame-curved text-[11px]"></i>
-            <span>롱기</span>
-          </button>
-          <button id="btnModeNearest" onclick="switchTournamentMode('nearest')"
-                  class="flex items-center gap-1 px-2.5 py-1 rounded-md text-slate-400 font-extrabold text-xs transition">
-            <i class="fa-solid fa-flag-checkered text-[11px]"></i>
-            <span>니어</span>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-1.5 bg-pga-card px-2 py-1 rounded-lg border border-pga-border shrink-0">
-          <span id="hudCourseName" class="font-black text-xs text-white">BAY</span>
-          <span class="text-slate-600 text-[10px]">|</span>
-          <span class="bg-emerald-500 text-slate-950 font-black text-[11px] px-1.5 py-0.2 rounded">
-            <span id="hudHoleNo">1</span>H
-          </span>
-        </div>
-      </div>
-
-      <!-- 우측: 성별, 동기화 -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <div class="flex bg-pga-dark p-0.5 rounded-lg border border-pga-border text-[11px] font-bold">
-          <button id="btnGenderM" onclick="changeGender('M')" class="px-2 py-0.5 rounded bg-emerald-600 text-white transition">M</button>
-          <button id="btnGenderF" onclick="changeGender('F')" class="px-2 py-0.5 rounded text-slate-400 transition">F</button>
-        </div>
-
-        <button onclick="fetchTournamentData()" title="동기화"
-                class="w-7 h-7 rounded-lg bg-pga-card border border-pga-border text-emerald-400 flex items-center justify-center active:scale-95 transition">
-          <i id="refreshIcon" class="fa-solid fa-rotate text-xs"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- 요약 스탯 스트립 -->
-    <div class="px-3 py-1 bg-pga-dark/75 border-t border-pga-border/70 flex items-center justify-between text-[11px]">
-      <div class="flex items-center gap-1.5">
-        <span class="text-slate-400">인원</span>
-        <span id="hudTotalPlayers" class="font-mono font-bold text-white">0명</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <i class="fa-solid fa-trophy text-amber-400 text-[10px]"></i>
-        <span id="hudBestLabel" class="text-slate-400">최고</span>
-        <span id="hudBestDistance" class="font-mono font-extrabold text-amber-400">-</span>
-        <span id="hudBestPlayer" class="text-emerald-300 font-semibold truncate max-w-[64px]">(-)</span>
-      </div>
-      <div class="flex items-center gap-1">
-        <span id="hudAvgLabel" class="text-slate-400">평균</span>
-        <span id="hudAvgDistance" class="font-mono font-bold text-slate-200">-</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- 알림 토스트 -->
-  <div id="toastBanner" class="fixed top-20 left-3 right-3 z-50 transform -translate-y-8 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="bg-pga-panel/95 backdrop-blur border border-emerald-500/40 text-slate-100 px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-2.5 max-w-md mx-auto">
-      <i id="toastIcon" class="fa-solid fa-circle-info text-emerald-400 text-sm shrink-0"></i>
-      <div class="text-xs leading-snug" id="toastMessage">메시지</div>
+<body data-mode="longest">
+<div class="wrap">
+  <div class="top">
+    <div class="seg" id="modeSeg">
+      <span class="pill"></span>
+      <button class="on" data-mode="longest">🔥 롱기</button>
+      <button data-mode="nearest">🚩 니어</button>
     </div>
   </div>
 
-  <!-- 메인 모바일 뷰 (확대된 상단 맵 + 축소된 하단 리더보드) -->
-  <main class="flex-1 flex flex-col min-h-0 overflow-hidden">
+  <div class="title">
+    <div>
+      <small id="eyebrow">LONGEST DRIVE</small>
+      <h1 id="h1">롱기스트 TOP 10</h1>
+    </div>
+    <div class="spot">
+      <div class="spot-c"><span>COURSE</span><b id="course">BAY</b></div>
+      <div class="spot-h"><b id="hole">1</b><span>HOLE</span></div>
+    </div>
+  </div>
 
-    <!-- 상단: 페어웨이 / 그린 2.5D 뷰포트 -->
-    <section id="mapSection" class="relative flex-1 min-h-0 bg-[#082014] overflow-hidden">
-      <!-- 상단 오버레이 컨트롤 (레이어 토글 버튼 제거, 줌 컨트롤만 우측 상단 유지) -->
-      <div class="absolute top-1.5 left-2.5 right-2.5 z-20 flex items-center justify-end gap-1.5 pointer-events-none">
-        <div class="flex items-center gap-0.5 bg-pga-dark/85 backdrop-blur p-0.5 rounded-lg border border-pga-border pointer-events-auto shadow">
-          <button onclick="zoomFairway(1.25)" title="확대" class="w-7 h-7 rounded text-slate-200 flex items-center justify-center active:bg-pga-card">
-            <i class="fa-solid fa-plus text-[11px]"></i>
-          </button>
-          <span id="zoomLevelText" class="font-mono text-[10px] font-bold px-1 text-emerald-400">100%</span>
-          <button onclick="zoomFairway(0.8)" title="축소" class="w-7 h-7 rounded text-slate-200 flex items-center justify-center active:bg-pga-card">
-            <i class="fa-solid fa-minus text-[11px]"></i>
-          </button>
-          <button onclick="resetCamera()" title="초기화" class="px-2 h-7 rounded text-[11px] font-semibold text-slate-300 flex items-center active:bg-pga-card">
-            <i class="fa-solid fa-expand text-emerald-400 text-[11px]"></i>
-          </button>
-        </div>
-      </div>
+  <div class="cols" id="cols"></div>
+  <div class="foot" id="foot"></div>
+</div>
 
-      <!-- 인터랙티브 SVG 2.5D 캔버스 -->
-      <div id="fairwayViewport" class="w-full h-full relative cursor-grab active:cursor-grabbing no-select overflow-hidden">
-        <svg id="fairwaySvg" class="w-full h-full block" viewBox="0 0 1000 1150" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <pattern id="roughPattern" width="28" height="28" patternUnits="userSpaceOnUse">
-              <rect width="28" height="28" fill="#0b2618" />
-              <circle cx="6" cy="7" r="1.3" fill="#123824" opacity="0.75" />
-              <circle cx="20" cy="16" r="1.5" fill="#071b10" opacity="0.8" />
-              <circle cx="14" cy="24" r="1.1" fill="#16422b" opacity="0.65" />
-            </pattern>
+<script>
+const TS = '2678220';
+const MAX = 10;
+const S = { mode:'longest', seq:0 };
+const $ = id => document.getElementById(id);
 
-            <pattern id="fairwayStripes" width="120" height="72" patternUnits="userSpaceOnUse">
-              <rect x="0" y="0" width="120" height="36" fill="#186a3b" />
-              <rect x="0" y="36" width="120" height="36" fill="#1e8449" />
-            </pattern>
+const DEMO = {
+  longest:{
+    M:[['장타왕',294.8],['드라이버킹',291.2],['버디헌터',288.6],['핀포인트',285.1],['골프초보',281.9],['스윙마스터',279.4],['페어웨이',276.0],['이글샷',272.3],['라운딩러',268.8],['파세이브',265.5],['홀인원',260.1]],
+    F:[['레이디버디',241.3],['선샤인',238.9],['핑크드라이버',236.2],['클럽퀸',233.7],['스윙요정',230.4],['그린위의꽃',228.1],['버디공주',224.6],['이글여신',221.0],['티샷러버',217.5],['아이언걸',214.2]]},
+  nearest:{
+    M:[['핀포인트',0.42],['버디헌터',0.87],['이글샷',1.35],['장타왕',2.10],['파세이브',2.64],['라운딩러',3.28],['스윙마스터',4.05],['골프초보',4.91],['페어웨이',5.77],['드라이버킹',6.30]],
+    F:[['선샤인',0.38],['레이디버디',0.95],['버디공주',1.52],['클럽퀸',2.20],['스윙요정',2.88],['핑크드라이버',3.41],['이글여신',4.10],['아이언걸',5.02],['그린위의꽃',5.93]]}
+};
 
-            <linearGradient id="fairwayDepthGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#062818" stop-opacity="0.45" />
-              <stop offset="45%" stop-color="#10b981" stop-opacity="0.06" />
-              <stop offset="100%" stop-color="#041c11" stop-opacity="0.45" />
-            </linearGradient>
+function avatarFallback(name, i){
+  const pal=['#f59e0b','#64748b','#b45309','#059669','#0284c7','#7c3aed','#db2777','#ea580c','#0d9488','#4f46e5'][i%10];
+  const ch=((name||'?').trim().charAt(0)||'?').replace(/[<>&]/g,'');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="${pal}"/><text x="40" y="53" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="800" font-size="34">${ch}</text></svg>`;
+  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+}
+function avatarUrl(p){
+  if(!p.userNo) return avatarFallback(p.userNickname,0);
+  const s=String(p.userNo), f=parseInt(s.slice(-2),10);
+  return `https://i.gzcdn.net/nickimage/${f}/${s}_N.jpg`;
+}
+function makeImg(p,i){
+  const el=document.createElement('img');
+  el.className='av'; el.alt=''; el.loading='lazy'; el.src=avatarUrl(p);
+  el.onerror=()=>{el.onerror=null; el.src=avatarFallback(p.userNickname,i)};
+  return el;
+}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dec = () => S.mode==='longest'?1:2;
+const fmtDate = iso => { if(!iso) return ''; const [d,t]=iso.split('T'); return t?`${d.slice(5)} ${t.slice(0,5)}`:iso; };
 
-            <linearGradient id="bunkerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#f5e7b2" />
-              <stop offset="60%" stop-color="#e0c57e" />
-              <stop offset="100%" stop-color="#bfa054" />
-            </linearGradient>
+function movePill(){
+  const seg=$('modeSeg'), on=seg.querySelector('button.on'), pill=seg.querySelector('.pill');
+  pill.style.width=on.offsetWidth+'px';
+  pill.style.transform=`translateX(${on.offsetLeft-3}px)`;
+}
 
-            <linearGradient id="waterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#0284c7" />
-              <stop offset="50%" stop-color="#0369a1" />
-              <stop offset="100%" stop-color="#0c4a6e" />
-            </linearGradient>
+function prep(data){
+  const longest=S.mode==='longest';
+  const all=(data.ranks||[]).slice().sort((a,b)=>longest?b.distance-a.distance:a.distance-b.distance);
+  return all.slice(0,MAX);
+}
 
-            <linearGradient id="tracerGoldGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.25" />
-              <stop offset="45%" stop-color="#fbbf24" stop-opacity="0.95" />
-              <stop offset="100%" stop-color="#fef08a" stop-opacity="1" />
-            </linearGradient>
+function cell(p, rank, lead, g, row){
+  const longest=S.mode==='longest';
+  const el=document.createElement('div');
+  el.style.animationDelay=(row*50)+'ms';
+  if(rank===1){
+    el.className=`cell hero ${g}`;
+    el.innerHTML=`<span class="crown">👑 1ST</span><div class="a"></div>
+      <h2>${esc(p.userNickname)}</h2>
+      <div class="big"><b>${p.distance.toFixed(dec())}</b><span>m</span></div>
+      <div class="date">${fmtDate(p.recordDate)}</div>`;
+    el.querySelector('.a').replaceWith(makeImg(p,0));
+    return el;
+  }
+  const diff=longest?-(lead-p.distance):(p.distance-lead);
+  const pct=Math.max(8,(longest?p.distance/lead:lead/p.distance)*100);
+  el.className=`cell item ${g}`+(rank<=3?' r'+rank:'');
+  el.innerHTML=`<div class="rk">${rank}</div><div class="a"></div>
+    <div class="nm"><b>${esc(p.userNickname)}</b>
+      <div class="ds"><i>${p.distance.toFixed(dec())}m</i><span>${diff>=0?'+':''}${diff.toFixed(dec())}</span></div></div><i class="bar"></i>`;
+  el.querySelector('.a').replaceWith(makeImg(p,rank-1));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.querySelector('.bar').style.width=pct+'%'}));
+  return el;
+}
 
-            <linearGradient id="tracerEmeraldGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-              <stop offset="0%" stop-color="#10b981" stop-opacity="0.12" />
-              <stop offset="60%" stop-color="#34d399" stop-opacity="0.65" />
-              <stop offset="100%" stop-color="#a7f3d0" stop-opacity="0.95" />
-            </linearGradient>
-
-            <radialGradient id="golfBallGrad" cx="35%" cy="35%" r="65%">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="65%" stop-color="#f1f5f9" />
-              <stop offset="100%" stop-color="#94a3b8" />
-            </radialGradient>
-
-            <pattern id="greenMowingStripes" width="80" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
-              <rect x="0" y="0" width="40" height="80" fill="#196f3d" />
-              <rect x="40" y="0" width="40" height="80" fill="#1e8449" />
-            </pattern>
-
-            <radialGradient id="greenSlopeGradient" cx="48%" cy="46%" r="55%">
-              <stop offset="0%" stop-color="#34d399" stop-opacity="0.22" />
-              <stop offset="65%" stop-color="#10b981" stop-opacity="0.06" />
-              <stop offset="100%" stop-color="#042f1e" stop-opacity="0.48" />
-            </radialGradient>
-
-            <!-- 아바타 원형 클립 -->
-            <clipPath id="avatarCircleClip">
-              <circle cx="0" cy="0" r="30.375" />
-            </clipPath>
-
-            <filter id="dropShadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.65" />
-            </filter>
-            <filter id="glowGold" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="5" result="coloredBlur" />
-              <feMerge>
-                <feMergeNode in="coloredBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          <g id="cameraGroup" transform="translate(0, 0) scale(1)">
-            <rect x="-1500" y="-1500" width="4000" height="4500" fill="url(#roughPattern)" />
-
-            <!-- [A] 롱기스트 모드 페어웨이 (50px 상향) -->
-            <g id="longestTerrainGroup" transform="translate(0, -50)">
-              <path d="M 790,620 C 860,580 960,630 980,740 C 995,830 920,910 830,885 C 765,865 745,655 790,620 Z"
-                    fill="url(#waterGrad)" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.35" opacity="0.82" />
-              <path d="M 815,665 C 865,645 925,680 935,745" fill="none" stroke="#bae6fd" stroke-width="1.5" stroke-opacity="0.35" stroke-linecap="round" />
-
-              <path d="M 415,1055 C 385,930 335,800 320,650 C 305,490 325,330 375,180 C 405,105 595,105 625,180 C 675,330 695,490 680,650 C 665,800 615,930 585,1055 Z"
-                    fill="#13522e" stroke="#0c381f" stroke-width="6" filter="url(#dropShadow)" />
-
-              <g id="mainFairwaySurface">
-                <path d="M 432,1045 C 402,920 355,795 342,650 C 328,495 348,340 395,195 C 420,125 580,125 605,195 C 652,340 672,495 658,650 C 645,795 598,920 568,1045 Z"
-                      fill="url(#fairwayStripes)" stroke="#27ae60" stroke-width="2.5" />
-                <path d="M 432,1045 C 402,920 355,795 342,650 C 328,495 348,340 395,195 C 420,125 580,125 605,195 C 652,340 672,495 658,650 C 645,795 598,920 568,1045 Z"
-                      fill="url(#fairwayDepthGrad)" />
-                <line x1="500" y1="1030" x2="500" y2="175" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5" stroke-dasharray="8 10" />
-              </g>
-
-              <g filter="url(#dropShadow)">
-                <path d="M 255,585 C 225,545 255,485 305,495 C 340,502 345,555 315,592 C 292,618 272,610 255,585 Z" fill="#9c7e3c" />
-                <path d="M 260,584 C 233,548 260,493 304,502 C 335,508 339,555 312,589 C 291,612 275,606 260,584 Z" fill="url(#bunkerGrad)" />
-              </g>
-              <g filter="url(#dropShadow)">
-                <path d="M 675,365 C 655,320 695,270 745,285 C 785,298 780,358 740,385 C 708,405 688,392 675,365 Z" fill="#9c7e3c" />
-                <path d="M 680,364 C 662,324 698,278 742,292 C 778,303 773,357 737,381 C 708,399 691,388 680,364 Z" fill="url(#bunkerGrad)" />
-              </g>
-              <g filter="url(#dropShadow)">
-                <path d="M 335,175 C 315,145 345,112 385,122 C 415,130 412,168 382,184 C 358,195 345,190 335,175 Z" fill="#9c7e3c" />
-                <path d="M 339,174 C 321,147 348,118 383,127 C 409,134 406,167 380,181 C 359,191 348,186 339,174 Z" fill="url(#bunkerGrad)" />
-              </g>
-
-              <g id="courseTreesLayer" opacity="0.88">
-                <g transform="translate(175, 760)"><circle cx="4" cy="6" r="24" fill="rgba(0,0,0,0.4)"/><circle cx="0" cy="0" r="24" fill="#0d3b22"/><circle cx="-5" cy="-5" r="16" fill="#14532d"/></g>
-                <g transform="translate(145, 710)"><circle cx="4" cy="6" r="20" fill="rgba(0,0,0,0.4)"/><circle cx="0" cy="0" r="20" fill="#0a2e1a"/><circle cx="-4" cy="-4" r="13" fill="#166534"/></g>
-                <g transform="translate(160, 390)"><circle cx="4" cy="6" r="26" fill="rgba(0,0,0,0.4)"/><circle cx="0" cy="0" r="26" fill="#0d3b22"/><circle cx="-6" cy="-6" r="17" fill="#15803d"/></g>
-                <g transform="translate(210, 340)"><circle cx="3" cy="5" r="19" fill="rgba(0,0,0,0.4)"/><circle cx="0" cy="0" r="19" fill="#092917"/><circle cx="-4" cy="-4" r="12" fill="#166534"/></g>
-                <g transform="translate(825, 480)"><circle cx="4" cy="6" r="25" fill="rgba(0,0,0,0.4)"/><circle cx="0" cy="0" r="25" fill="#0d3b22"/><circle cx="-5" cy="-5" r="16" fill="#14532d"/></g>
-                <g transform="translate(865, 430)"><circle cx="4" cy="6" r="21" fill="rgba(0,0,0,0.4)"/><circle cx="0" cy="0" r="21" fill="#0a2e1a"/><circle cx="-4" cy="-4" r="13" fill="#15803d"/></g>
-                <g transform="translate(810, 210)"><circle cx="4" cy="6" r="23" fill="rgba(0,0,0,0.4)"/><circle cx="0" cy="0" r="23" fill="#0d3b22"/><circle cx="-5" cy="-5" r="15" fill="#166534"/></g>
-              </g>
-
-              <g transform="translate(500, 118)">
-                <ellipse cx="0" cy="0" rx="76" ry="34" fill="#15803d" stroke="#2ecc71" stroke-width="2" filter="url(#dropShadow)" />
-                <ellipse cx="0" cy="0" rx="64" ry="27" fill="#1e8449" />
-                <ellipse cx="0" cy="-2" rx="4.5" ry="2.5" fill="#050d09" />
-                <line x1="0" y1="-2" x2="0" y2="-32" stroke="#f8fafc" stroke-width="1.8" />
-                <g transform="translate(0, -32)">
-                  <path class="flag-animate" d="M 0,0 L 18,4.5 L 0,9 Z" fill="#ef4444" />
-                </g>
-              </g>
-
-              <g id="teeBoxGroup" transform="translate(500, 1055)">
-                <rect x="-68" y="-22" width="136" height="44" rx="10" fill="#14532d" stroke="#22c55e" stroke-width="2" filter="url(#dropShadow)" />
-                <rect x="-58" y="-15" width="116" height="30" rx="7" fill="#1e8449" />
-                <circle cx="-38" cy="0" r="5" fill="#fbbf24" stroke="#07110d" stroke-width="1.5" />
-                <circle cx="38" cy="0" r="5" fill="#fbbf24" stroke="#07110d" stroke-width="1.5" />
-                <circle cx="0" cy="0" r="6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="2 2" />
-                <circle cx="0" cy="0" r="2.5" fill="#ffffff" />
-                <rect x="-36" y="27" width="72" height="18" rx="9" fill="#07110d" stroke="#1f3f31" stroke-width="1" />
-                <text x="0" y="39" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="800" font-family="Inter" letter-spacing="1">TEE BOX</text>
-              </g>
-            </g>
-
-            <!-- [B] 니어리스트 모드 그린 (y=470 기준으로 추가 상향) -->
-            <g id="nearestTerrainGroup" class="hidden" transform="translate(0, -105)">
-              <ellipse cx="500" cy="575" rx="680" ry="620" fill="none" stroke="#16462c" stroke-width="2" stroke-dasharray="12 8" opacity="0.6" />
-              <g filter="url(#dropShadow)">
-                <path d="M 110,315 C 70,255 140,180 225,200 C 295,215 315,270 265,320 C 225,360 145,365 110,315 Z" fill="#a88b4a" />
-                <path d="M 118,317 C 82,261 146,191 223,209 C 287,223 305,273 259,318 C 222,354 150,359 118,317 Z" fill="url(#bunkerGrad)" />
-              </g>
-              <g filter="url(#dropShadow)">
-                <path d="M 765,835 C 815,785 905,800 925,870 C 942,930 875,990 805,970 C 745,953 722,877 765,835 Z" fill="#a88b4a" />
-                <path d="M 772,839 C 818,793 898,807 916,871 C 932,925 870,980 806,962 C 752,946 732,877 772,839 Z" fill="url(#bunkerGrad)" />
-              </g>
-              <path d="M 500,160 C 735,160 915,330 915,570 C 915,810 745,990 500,990 C 255,990 85,810 85,570 C 85,330 265,160 500,160 Z"
-                    fill="#14532d" stroke="#0b331b" stroke-width="6" filter="url(#dropShadow)" />
-              <path d="M 500,187 C 718,187 888,347 888,570 C 888,793 728,963 500,963 C 272,963 112,793 112,570 C 112,347 282,187 500,187 Z"
-                    fill="url(#greenMowingStripes)" stroke="#229954" stroke-width="3" />
-              <path d="M 500,187 C 718,187 888,347 888,570 C 888,793 728,963 500,963 C 272,963 112,793 112,570 C 112,347 282,187 500,187 Z"
-                    fill="url(#greenSlopeGradient)" />
-
-              <g id="nearestHolePinGroup" transform="translate(500, 575)">
-                <circle cx="0" cy="0" r="10" fill="none" stroke="#fbbf24" stroke-width="1.8" class="cup-pulse-ring" />
-                <circle cx="0" cy="0" r="8.5" fill="#09150e" stroke="#e2e8f0" stroke-width="1.5" />
-                <circle cx="0" cy="1" r="6" fill="#020604" />
-                <line x1="0" y1="0" x2="18" y2="12" stroke="rgba(0,0,0,0.35)" stroke-width="2.5" stroke-linecap="round" />
-                <line x1="0" y1="0" x2="0" y2="-52" stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round" />
-                <line x1="0" y1="-15" x2="0" y2="-35" stroke="#ef4444" stroke-width="2.6" />
-                <g transform="translate(0, -52)">
-                  <path class="flag-animate" d="M 0,0 L 28,7 L 0,15 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="0.8" />
-                  <text x="6" y="10" fill="#ffffff" font-size="7.5" font-weight="900" font-family="Inter" id="nearestPinFlagNumber">8</text>
-                </g>
-                <circle cx="0" cy="-53" r="2.2" fill="#fbbf24" />
-              </g>
-            </g>
-
-            <g id="distanceGridLayer"></g>
-            <g id="shotTracersLayer"></g>
-            <g id="landingBallsLayer"></g>
-            <g id="playerBadgesLayer"></g>
-          </g>
-        </svg>
-
-        <!-- 좌하단 범례 -->
-        <div class="absolute bottom-2 left-2 z-20 bg-pga-dark/85 backdrop-blur border border-pga-border px-2 py-0.5 rounded-lg text-[10px] text-slate-300 flex items-center gap-2 pointer-events-none safe-bottom">
-          <div class="flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
-            <span>1위</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-            <span>일반</span>
-          </div>
-          <span class="text-slate-400">드래그 · 줌</span>
-        </div>
-
-        <!-- 선택 플레이어 컴팩트 상세 카드 (하단 중앙 팝업 · 수치 폰트 확대) -->
-        <div id="selectedPlayerCard" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[336px] max-w-[calc(100vw-1.5rem)] bg-pga-panel/95 backdrop-blur-md border border-amber-400/80 rounded-2xl p-3 shadow-2xl safe-bottom">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div id="detailAvatar" class="w-11 h-11 rounded-full overflow-hidden border border-white/30 shrink-0 bg-pga-card">
-                <img id="detailAvatarImg" src="" alt="프로필" class="w-full h-full object-cover" />
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span id="detailRankBadge" class="px-2 py-0.5 rounded text-xs font-black bg-amber-400 text-slate-950 shrink-0"></span>
-                  <span id="detailNickname" class="font-bold text-base text-white truncate"></span>
-                </div>
-              </div>
-            </div>
-            <button onclick="clearSelection()" class="text-slate-400 hover:text-white p-1.5 shrink-0">
-              <i class="fa-solid fa-xmark text-base"></i>
-            </button>
-          </div>
-
-          <div class="mt-2.5 pt-2 border-t border-pga-border grid grid-cols-[1fr_1fr_1.45fr] gap-1.5 text-center">
-            <div class="bg-pga-dark/80 rounded-lg px-1.5 py-0.0 min-w-0">
-              <div id="detailMetricLabel" class="text-[11px] text-slate-400">총 비거리</div>
-              <div id="detailDistance" class="font-mono font-extrabold text-[15px] text-amber-400 whitespace-nowrap">294.8m</div>
-            </div>
-            <div class="bg-pga-dark/80 rounded-lg px-1.5 py-0.0 min-w-0">
-              <div class="text-[11px] text-slate-400">격차</div>
-              <div id="detailDiff" class="font-mono font-bold text-[14px] text-emerald-400 whitespace-nowrap">LEADER</div>
-            </div>
-            <div class="bg-pga-dark/80 rounded-lg px-2 py-0.0 min-w-0">
-              <div class="text-[11px] text-slate-400">일시</div>
-              <div id="detailDate" class="font-mono text-[13.5px] font-bold text-slate-100 whitespace-nowrap">12-06 11:29</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    function getPlayerThumbnailUrl(userNo) {
-      if (!userNo) return '';
-      const userNoStr = userNo.toString();
-      const suffix = "_N";
-      const folder = parseInt(userNoStr.slice(userNoStr.length - 2, userNoStr.length), 10);
-      return `https://i.gzcdn.net/nickimage/${folder}/${userNoStr}${suffix}.jpg?dummy=${new Date().getTime()}`;
-    }
-
-    function getFallbackAvatarDataUri(nickname, paletteIndex = 0) {
-      const palette = AVATAR_PALETTES[paletteIndex % AVATAR_PALETTES.length];
-      const initial = ((nickname || '?').trim().charAt(0) || '?')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
-          <defs>
-            <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${palette.bg}" />
-              <stop offset="100%" stop-color="#09150e" />
-            </linearGradient>
-          </defs>
-          <rect width="80" height="80" rx="40" fill="url(#g)" />
-          <circle cx="40" cy="30" r="13" fill="rgba(255,255,255,0.22)" />
-          <path d="M18,72 C18,55 62,55 62,72" fill="rgba(255,255,255,0.22)" />
-          <text x="40" y="48" text-anchor="middle" fill="${palette.text}" font-family="sans-serif" font-weight="800" font-size="30">${initial}</text>
-        </svg>
-      `.trim();
-
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
-
-    const AVATAR_PALETTES = [
-      { bg: '#f59e0b', text: '#0f172a' },
-      { bg: '#64748b', text: '#ffffff' },
-      { bg: '#b45309', text: '#ffffff' },
-      { bg: '#059669', text: '#ffffff' },
-      { bg: '#0284c7', text: '#ffffff' },
-      { bg: '#7c3aed', text: '#ffffff' },
-      { bg: '#db2777', text: '#ffffff' },
-      { bg: '#ea580c', text: '#ffffff' },
-      { bg: '#0d9488', text: '#ffffff' },
-      { bg: '#4f46e5', text: '#ffffff' }
-    ];
-
-    const state = {
-      mode: 'longest',
-      courseName: 'BAY',
-      holeNo: 1,
-      gender: 'M',
-      ranks: [],
-      plottedPlayers: [],
-      selectedUserNo: null,
-      options: {
-        showTracers: true,
-        showLabels: true,
-        showDistanceGrid: true
-      },
-      camera: {
-        scale: 1,
-        tx: 0,
-        ty: 0,
-        isDragging: false,
-        startX: 0,
-        startY: 0,
-        pinchStartDist: 0,
-        pinchStartScale: 1
-      },
-      teeX: 500,
-      teeY: 1005,
-      scaleMinMeters: 150,
-      scaleMaxMeters: 310,
-      greenCenterX: 500,
-      greenCenterY: 470,
-      greenRadiusPx: 365,
-      maxMetersOnGreen: 20
-    };
-
-    window.addEventListener('DOMContentLoaded', () => {
-      setupFairwayInteractions();
-      fetchTournamentData();
+function render(dm, df, demo){
+  $('course').textContent=(dm.real&&dm.courseName)||(df.real&&df.courseName)||dm.courseName||'BAY';
+  $('hole').textContent=(dm.real&&dm.holeNo)||(df.real&&df.holeNo)||dm.holeNo||(S.mode==='longest'?1:8);
+  const M=prep(dm), F=prep(df);
+  const cols=$('cols'); cols.innerHTML='';
+  cols.insertAdjacentHTML('beforeend','<div class="colh m">♂ 남성</div><div class="colh f">♀ 여성</div>');
+  const leadM=M[0]&&M[0].distance, leadF=F[0]&&F[0].distance;
+  const rows=Math.max(M.length,F.length,1);
+  for(let i=0;i<rows;i++){
+    [[M,leadM,'m'],[F,leadF,'f']].forEach(([L,lead,g])=>{
+      if(L[i]) cols.appendChild(cell(L[i],i+1,lead,g,i));
+      else if(i===0){ const n=document.createElement('div'); n.className=`cell none ${g}`; n.textContent='기록 없음'; cols.appendChild(n); }
+      else { const ph=document.createElement('div'); ph.className='cell ph'; cols.appendChild(ph); }
     });
-
-    function switchTournamentMode(mode) {
-      if (state.mode === mode) return;
-      state.mode = mode;
-
-      const isLongest = mode === 'longest';
-      document.getElementById('btnModeLongest').className = isLongest
-        ? 'flex items-center gap-1 px-2.5 py-1 rounded-md bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-xs transition'
-        : 'flex items-center gap-1 px-2.5 py-1 rounded-md text-slate-400 font-extrabold text-xs transition';
-      document.getElementById('btnModeNearest').className = !isLongest
-        ? 'flex items-center gap-1 px-2.5 py-1 rounded-md bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-xs transition'
-        : 'flex items-center gap-1 px-2.5 py-1 rounded-md text-slate-400 font-extrabold text-xs transition';
-
-      document.getElementById('longestTerrainGroup').classList.toggle('hidden', !isLongest);
-      document.getElementById('nearestTerrainGroup').classList.toggle('hidden', isLongest);
-
-      document.getElementById('hudBestLabel').textContent = isLongest ? '최고' : '1위';
-      document.getElementById('hudAvgLabel').textContent = '평균';
-      document.getElementById('detailMetricLabel').textContent = isLongest ? '총 비거리' : '핀 거리';
-
-      resetCamera();
-      fetchTournamentData();
-    }
-
-    async function fetchTournamentData() {
-      const refreshIcon = document.getElementById('refreshIcon');
-      refreshIcon.classList.add('fa-spin');
-
-      const typeCode = state.mode === 'longest' ? '1' : '2';
-      const targetUrl = `https://fairway.golfzon.com/v1/tournament/rank/distance/2678220/${typeCode}?tsCode=2678220&type=${typeCode}&gender=${state.gender}`;
-
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-        const response = await fetch(targetUrl, {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const json = await response.json();
-        if (json && json.data && Array.isArray(json.data.ranks)) {
-          loadTournamentPayload(json);
-          //showToast(`실시간 ${state.mode === 'longest' ? '롱기스트' : '니어리스트'} 데이터를 불러왔습니다.`, 'success');
-        } else {
-          throw new Error('JSON 형식 오류');
-        }
-      } catch (error) {
-        showToast('데이터를 불러오지 못했습니다.!!!', 'warning');
-      } finally {
-        refreshIcon.classList.remove('fa-spin');
-      }
-    }
-
-    function loadTournamentPayload(payload) {
-      const data = payload.data || payload;
-      const isLongest = state.mode === 'longest';
-
-      state.courseName = data.courseName || 'BAY';
-      state.holeNo = data.holeNo || (isLongest ? 1 : 8);
-
-      const sorted = (data.ranks || [])
-        .slice()
-        .sort((a, b) => isLongest ? (b.distance - a.distance) : (a.distance - b.distance));
-
-      const topDistance = sorted.length > 0 ? sorted[0].distance : 0;
-
-      state.ranks = sorted.map((item, idx) => ({
-        ...item,
-        rank: idx + 1,
-        diffFromLeader: idx === 0
-          ? 0
-          : (isLongest ? -(topDistance - item.distance) : +(item.distance - topDistance))
-      }));
-
-      calculateCoordinates();
-      updateHeaderStats();
-      renderVisualizationGraphics();
-
-      if (state.ranks.length > 0) {
-        selectPlayer(state.ranks[0].userNo, false);
-      } else {
-        clearSelection();
-      }
-    }
-
-    function distanceToSvgY(meters) {
-      const topY = 145;
-      const bottomY = 935;
-      const ratio = (meters - state.scaleMinMeters) / (state.scaleMaxMeters - state.scaleMinMeters);
-      const clamped = Math.max(-0.05, Math.min(1.03, ratio));
-      return bottomY - clamped * (bottomY - topY);
-    }
-
-    function calculateCoordinates() {
-      const ranks = state.ranks;
-      if (!ranks.length) {
-        state.plottedPlayers = [];
-        return;
-      }
-
-      if (state.mode === 'longest') {
-        const minD = Math.min(...ranks.map(r => r.distance));
-        const maxD = Math.max(...ranks.map(r => r.distance));
-        state.scaleMinMeters = Math.max(100, Math.floor((minD - 35) / 20) * 20);
-        state.scaleMaxMeters = Math.ceil((maxD + 18) / 20) * 20;
-
-        const lateralSlots = [0, -52, 54, -95, 96, -32, 36, -112, 110, -72, 74, -18, 22];
-
-        state.plottedPlayers = ranks.map((player, index) => {
-          const landY = distanceToSvgY(player.distance);
-          const baseSlot = lateralSlots[index % lateralSlots.length];
-          const jitter = ((player.userNo % 17) - 8) * 1.4;
-          const spreadFactor = index === 0 ? 0.15 : 1.0;
-          const landX = state.teeX + (baseSlot + jitter) * spreadFactor;
-
-          const arcBend = (landX - state.teeX) * 1.35 + (index % 2 === 0 ? -24 : 24);
-          const ctrlX = state.teeX + arcBend;
-          const ctrlY = (state.teeY + landY) * 0.52;
-
-          const isLeftSide = landX < state.teeX;
-          const badgeX = isLeftSide ? landX - 42 : landX + 42;
-          const badgeY = landY - 26;
-
-          const palette = AVATAR_PALETTES[index % AVATAR_PALETTES.length];
-          const initial = (player.userNickname || player.userId || '?').trim().charAt(0);
-          const fallbackAvatarUrl = getFallbackAvatarDataUri(player.userNickname, index);
-          const thumbnailUrl = getPlayerThumbnailUrl(player.userNo) || fallbackAvatarUrl;
-
-          return {
-            ...player,
-            landX, landY, ctrlX, ctrlY, badgeX, badgeY, isLeftSide,
-            palette, initial, thumbnailUrl, fallbackAvatarUrl
-          };
-        });
-      } else {
-        const maxDist = Math.max(...ranks.map(r => r.distance));
-        state.maxMetersOnGreen = Math.max(15, Math.ceil(maxDist * 1.18 / 5) * 5);
-
-        const cx = state.greenCenterX;
-        const cy = state.greenCenterY;
-        const minRadiusPx = 28;
-        const maxRadiusPx = state.greenRadiusPx;
-        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-        const startAngle = -Math.PI / 2.6;
-
-        state.plottedPlayers = ranks.map((player, index) => {
-          const normalized = Math.min(player.distance / state.maxMetersOnGreen, 1.04);
-          const curvedRatio = 0.72 * normalized + 0.28 * Math.sqrt(normalized);
-          const radiusPx = minRadiusPx + curvedRatio * (maxRadiusPx - minRadiusPx);
-          const angle = startAngle + index * goldenAngle;
-
-          const landX = cx + Math.cos(angle) * radiusPx;
-          const landY = cy + Math.sin(angle) * radiusPx;
-          const isLeftSide = Math.cos(angle) < -0.15;
-
-          const labelOffset = 72;
-          const badgeX = cx + Math.cos(angle) * (radiusPx + labelOffset);
-          const badgeY = cy + Math.sin(angle) * (radiusPx + labelOffset);
-
-          const palette = AVATAR_PALETTES[index % AVATAR_PALETTES.length];
-          const initial = (player.userNickname || player.userId || '?').trim().charAt(0);
-          const fallbackAvatarUrl = getFallbackAvatarDataUri(player.userNickname, index);
-          const thumbnailUrl = getPlayerThumbnailUrl(player.userNo) || fallbackAvatarUrl;
-
-          return {
-            ...player,
-            landX, landY, badgeX, badgeY, isLeftSide,
-            palette, initial, thumbnailUrl, fallbackAvatarUrl
-          };
-        });
-      }
-    }
-
-    function renderVisualizationGraphics() {
-      const gridLayer = document.getElementById('distanceGridLayer');
-      const tracersLayer = document.getElementById('shotTracersLayer');
-      const ballsLayer = document.getElementById('landingBallsLayer');
-      const badgesLayer = document.getElementById('playerBadgesLayer');
-
-      gridLayer.innerHTML = '';
-      tracersLayer.innerHTML = '';
-      ballsLayer.innerHTML = '';
-      badgesLayer.innerHTML = '';
-
-      const isLongest = state.mode === 'longest';
-      if (!isLongest) {
-        document.getElementById('nearestPinFlagNumber').textContent = state.holeNo;
-      }
-
-      if (state.options.showDistanceGrid) {
-        if (isLongest) {
-          for (let m = state.scaleMinMeters; m <= state.scaleMaxMeters; m += 20) {
-            const y = distanceToSvgY(m);
-            if (y < 125 || y > 955) continue;
-
-            const halfWidth = 148;
-            const isMajor = (m % 40 === 0 || m === 250 || m === 300);
-
-            gridLayer.appendChild(createSvgEl('line', {
-              x1: 500 - halfWidth, y1: y.toFixed(1),
-              x2: 500 + halfWidth, y2: y.toFixed(1),
-              stroke: isMajor ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.14)',
-              'stroke-width': isMajor ? '1.3' : '0.9',
-              'stroke-dasharray': isMajor ? '6 5' : '3 5'
-            }));
-
-            gridLayer.appendChild(createSvgEl('rect', {
-              x: 500 - halfWidth - 46, y: y - 9, width: 42, height: 18, rx: 5,
-              fill: 'rgba(7, 17, 13, 0.82)',
-              stroke: isMajor ? 'rgba(52, 211, 153, 0.45)' : 'rgba(255, 255, 255, 0.15)',
-              'stroke-width': '1'
-            }));
-
-            const label = createSvgEl('text', {
-              x: 500 - halfWidth - 25, y: y + 3.5,
-              'text-anchor': 'middle',
-              fill: isMajor ? '#6ee7b7' : '#cbd5e1',
-              'font-size': '10', 'font-family': 'JetBrains Mono', 'font-weight': '700'
-            });
-            label.textContent = `${m}m`;
-            gridLayer.appendChild(label);
-          }
-        } else {
-          const ringMeters = [1, 3, 5, 10, 15, 20, 25, 30].filter(m => m <= state.maxMetersOnGreen);
-          const minRadiusPx = 28;
-          const maxRadiusPx = state.greenRadiusPx;
-
-          ringMeters.forEach(m => {
-            const normalized = m / state.maxMetersOnGreen;
-            const curvedRatio = 0.72 * normalized + 0.28 * Math.sqrt(normalized);
-            const r = minRadiusPx + curvedRatio * (maxRadiusPx - minRadiusPx);
-            const isHighlight = (m === 1 || m === 5 || m === 10);
-
-            gridLayer.appendChild(createSvgEl('circle', {
-              cx: state.greenCenterX, cy: state.greenCenterY, r: r.toFixed(1),
-              fill: 'none',
-              stroke: isHighlight ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.14)',
-              'stroke-width': isHighlight ? '1.3' : '0.9',
-              'stroke-dasharray': m === 1 ? '3 3' : '6 6'
-            }));
-
-            gridLayer.appendChild(createSvgEl('rect', {
-              x: state.greenCenterX - 16, y: state.greenCenterY - r - 8, width: 32, height: 15, rx: 4,
-              fill: 'rgba(7, 17, 13, 0.75)'
-            }));
-
-            const labelText = createSvgEl('text', {
-              x: state.greenCenterX, y: state.greenCenterY - r + 2.5,
-              'text-anchor': 'middle',
-              fill: isHighlight ? '#6ee7b7' : '#cbd5e1',
-              'font-size': '9.5', 'font-family': 'JetBrains Mono', 'font-weight': '700'
-            });
-            labelText.textContent = `${m}m`;
-            gridLayer.appendChild(labelText);
-          });
-        }
-      }
-
-      const renderOrder = [...state.plottedPlayers].sort((a, b) => {
-        if (a.userNo === state.selectedUserNo) return 1;
-        if (b.userNo === state.selectedUserNo) return -1;
-        return b.rank - a.rank;
-      });
-
-      renderOrder.forEach(player => {
-        const isSelected = player.userNo === state.selectedUserNo;
-        const isTop1 = player.rank === 1;
-        const isTop3 = player.rank <= 3;
-
-        if (state.options.showTracers || isSelected) {
-          if (isLongest) {
-            const pathData = `M ${state.teeX},${state.teeY} Q ${player.ctrlX.toFixed(1)},${player.ctrlY.toFixed(1)} ${player.landX.toFixed(1)},${player.landY.toFixed(1)}`;
-            tracersLayer.appendChild(createSvgEl('path', {
-              d: pathData,
-              fill: 'none',
-              stroke: (isSelected || isTop1) ? 'url(#tracerGoldGrad)' : 'url(#tracerEmeraldGrad)',
-              'stroke-width': isSelected ? '3.4' : (isTop1 ? '2.8' : (isTop3 ? '1.8' : '1.2')),
-              'stroke-linecap': 'round',
-              opacity: isSelected ? '1' : (isTop3 ? '0.9' : '0.45'),
-              filter: isSelected ? 'url(#glowGold)' : 'none'
-            }));
-
-            if (isSelected || isTop1) {
-              tracersLayer.appendChild(createSvgEl('path', {
-                d: pathData, fill: 'none', stroke: '#ffffff',
-                'stroke-width': isSelected ? '2' : '1.4', 'stroke-linecap': 'round',
-                class: 'tracer-flow-anim', opacity: '0.85'
-              }));
-            }
-          } else {
-            tracersLayer.appendChild(createSvgEl('line', {
-              x1: state.greenCenterX, y1: state.greenCenterY,
-              x2: player.landX.toFixed(1), y2: player.landY.toFixed(1),
-              stroke: isSelected ? '#fbbf24' : (isTop1 ? '#34d399' : 'rgba(255, 255, 255, 0.32)'),
-              'stroke-width': isSelected ? '2.5' : (isTop1 ? '1.8' : '1.1'),
-              'stroke-dasharray': isSelected ? 'none' : '4 4'
-            }));
-          }
-        }
-
-        const ballGroup = createSvgEl('g', {
-          class: 'cursor-pointer',
-          transform: `translate(${player.landX.toFixed(1)}, ${player.landY.toFixed(1)})`
-        });
-        ballGroup.addEventListener('click', (e) => {
-          e.stopPropagation();
-          selectPlayer(player.userNo, false);
-        });
-
-        if (isSelected) {
-          ballGroup.appendChild(createSvgEl('circle', {
-            cx: 0, cy: 0, r: 10, fill: 'none',
-            stroke: '#fbbf24', 'stroke-width': '2.2', class: 'ball-radar'
-          }));
-        }
-
-        ballGroup.appendChild(createSvgEl('ellipse', {
-          cx: 1.5, cy: 3, rx: isSelected ? 7.5 : 5.5, ry: isSelected ? 5 : 3.8,
-          fill: 'rgba(0, 0, 0, 0.5)'
-        }));
-
-        ballGroup.appendChild(createSvgEl('circle', {
-          cx: 0, cy: 0, r: isSelected ? 7 : (isTop3 ? 6 : 5),
-          fill: 'url(#golfBallGrad)',
-          stroke: isSelected ? '#fbbf24' : (isTop1 ? '#f59e0b' : '#1e293b'),
-          'stroke-width': isSelected ? '2.2' : '1.3'
-        }));
-        ballsLayer.appendChild(ballGroup);
-
-        // 배지 렌더링 (롱기/니어 동일 크기 및 폭 0.85 적용)
-        if (state.options.showLabels || isSelected || isTop3) {
-          const badgeScale = 2.25;
-          const widthScale = 0.85;
-          const clipId = 'url(#avatarCircleClip)';
-          const avatarR = 13.5 * badgeScale;
-          const avatarDia = avatarR * 2;
-
-          badgesLayer.appendChild(createSvgEl('line', {
-            x1: player.landX.toFixed(1), y1: player.landY.toFixed(1),
-            x2: player.badgeX.toFixed(1), y2: player.badgeY.toFixed(1),
-            stroke: isSelected ? '#fbbf24' : 'rgba(255,255,255,0.55)',
-            'stroke-width': isSelected ? '3.0' : '2.0'
-          }));
-
-          const cardWidth = (isSelected ? 120 : 110) * badgeScale * widthScale;
-          const cardHeight = 34 * badgeScale;
-          const cardRx = 17 * badgeScale;
-          const cardOffsetX = player.isLeftSide ? -(cardWidth - 16 * badgeScale) : -16 * badgeScale;
-          const textStartX = player.isLeftSide ? -(cardWidth - 24 * badgeScale) : 19 * badgeScale;
-
-          const badgeGroup = createSvgEl('g', {
-            class: 'cursor-pointer',
-            transform: `translate(${player.badgeX.toFixed(1)}, ${player.badgeY.toFixed(1)})`,
-            filter: isSelected ? 'url(#glowGold)' : 'url(#dropShadow)'
-          });
-          badgeGroup.addEventListener('click', (e) => {
-            e.stopPropagation();
-            selectPlayer(player.userNo, false);
-          });
-
-          const rankColor = player.rank === 1 ? '#fbbf24' : (player.rank === 2 ? '#e2e8f0' : (player.rank === 3 ? '#d97706' : '#10b981'));
-          const rankTextColor = (player.rank === 1 || player.rank === 2) ? '#090d16' : '#ffffff';
-
-          badgeGroup.appendChild(createSvgEl('rect', {
-            x: cardOffsetX, y: -cardHeight / 2, width: cardWidth, height: cardHeight, rx: cardRx,
-            fill: isSelected ? '#0f291e' : 'rgba(8, 20, 14, 0.92)',
-            stroke: isSelected ? '#fbbf24' : (isTop1 ? '#f59e0b' : 'rgba(255,255,255,0.24)'),
-            'stroke-width': isSelected ? '3.4' : '2.2'
-          }));
-
-          badgeGroup.appendChild(createSvgEl('circle', {
-            cx: 0, cy: 0, r: avatarR, fill: player.palette.bg
-          }));
-
-          badgeGroup.appendChild(createSvgEl('image', {
-            x: -avatarR, y: -avatarR, width: avatarDia, height: avatarDia,
-            href: player.fallbackAvatarUrl,
-            'clip-path': clipId,
-            preserveAspectRatio: 'xMidYMid slice'
-          }));
-
-          const realThumbImg = createSvgEl('image', {
-            x: -avatarR, y: -avatarR, width: avatarDia, height: avatarDia,
-            href: player.thumbnailUrl,
-            'clip-path': clipId,
-            preserveAspectRatio: 'xMidYMid slice'
-          });
-          realThumbImg.addEventListener('error', function () { this.remove(); });
-          badgeGroup.appendChild(realThumbImg);
-
-          badgeGroup.appendChild(createSvgEl('circle', {
-            cx: 0, cy: 0, r: avatarR, fill: 'none', stroke: '#ffffff', 'stroke-width': (1.33 * badgeScale).toFixed(1)
-          }));
-
-          const rankCircleX = player.isLeftSide ? (10 * badgeScale) : -(10 * badgeScale);
-          const rankCircleY = -(10 * badgeScale);
-          const rankCircleR = 7.5 * badgeScale;
-
-          badgeGroup.appendChild(createSvgEl('circle', {
-            cx: rankCircleX, cy: rankCircleY, r: rankCircleR,
-            fill: rankColor, stroke: '#07110d', 'stroke-width': (1.06 * badgeScale).toFixed(1)
-          }));
-
-          const rankMiniText = createSvgEl('text', {
-            x: rankCircleX, y: rankCircleY + (2.8 * badgeScale),
-            'text-anchor': 'middle', fill: rankTextColor,
-            'font-size': (8.5 * badgeScale).toFixed(1), 'font-weight': '900', 'font-family': 'Inter'
-          });
-          rankMiniText.textContent = player.rank;
-          badgeGroup.appendChild(rankMiniText);
-
-          const displayNick = player.userNickname.length > 6
-            ? player.userNickname.slice(0, 6) + '..'
-            : player.userNickname;
-          const nickText = createSvgEl('text', {
-            x: textStartX, y: -(2 * badgeScale), fill: '#ffffff',
-            'font-size': (10.5 * badgeScale).toFixed(1), 'font-weight': '700', 'font-family': 'Noto Sans KR'
-          });
-          nickText.textContent = displayNick;
-          badgeGroup.appendChild(nickText);
-
-          const distSubText = createSvgEl('text', {
-            x: textStartX, y: (10.5 * badgeScale),
-            fill: isSelected ? '#fbbf24' : '#34d399',
-            'font-size': (10.2 * badgeScale).toFixed(1), 'font-weight': '800', 'font-family': 'JetBrains Mono'
-          });
-          distSubText.textContent = isLongest ? `${player.distance.toFixed(1)}m` : `${player.distance.toFixed(2)}m`;
-          badgeGroup.appendChild(distSubText);
-
-          badgesLayer.appendChild(badgeGroup);
-        }
-      });
-    }
-
-    function createSvgEl(tag, attrs = {}) {
-      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-      for (const [k, v] of Object.entries(attrs)) {
-        el.setAttribute(k, v);
-      }
-      return el;
-    }
-
-    function selectPlayer(userNo, shouldFocusCamera = false) {
-      state.selectedUserNo = userNo;
-      const player = state.plottedPlayers.find(p => p.userNo === userNo);
-      if (!player) return;
-
-      const isLongest = state.mode === 'longest';
-
-      renderVisualizationGraphics();
-
-      const detailCard = document.getElementById('selectedPlayerCard');
-      detailCard.classList.remove('hidden');
-
-      const detailImg = document.getElementById('detailAvatarImg');
-      detailImg.onerror = function () {
-        this.onerror = null;
-        this.src = player.fallbackAvatarUrl;
-      };
-      detailImg.src = player.thumbnailUrl;
-
-      const rankBadge = document.getElementById('detailRankBadge');
-      rankBadge.textContent = `${player.rank}위`;
-      rankBadge.className = player.rank === 1
-        ? 'px-2 py-0.5 rounded text-xs font-black bg-amber-400 text-slate-950 shrink-0'
-        : 'px-2 py-0.5 rounded text-xs font-black bg-emerald-500 text-slate-950 shrink-0';
-
-      document.getElementById('detailNickname').textContent = player.userNickname;
-      document.getElementById('detailDistance').textContent = isLongest
-        ? `${player.distance.toFixed(1)}m`
-        : `${player.distance.toFixed(2)}m`;
-      document.getElementById('detailDiff').textContent = player.rank === 1
-        ? 'LEADER'
-        : `${player.diffFromLeader >= 0 ? '+' : ''}${player.diffFromLeader.toFixed(isLongest ? 1 : 2)}m`;
-      document.getElementById('detailDate').textContent = formatRecordDate(player.recordDate);
-
-      if (shouldFocusCamera) {
-        if (isLongest) {
-          animateCameraTo(player.landX, player.landY + 40, 1.55);
-        } else {
-          const midX = (state.greenCenterX + player.landX) / 2;
-          const midY = (state.greenCenterY + player.landY) / 2;
-          const targetScale = player.distance < 3.5 ? 2.0 : (player.distance < 9 ? 1.55 : 1.25);
-          animateCameraTo(midX, midY, targetScale);
-        }
-      }
-    }
-
-    function clearSelection() {
-      state.selectedUserNo = null;
-      document.getElementById('selectedPlayerCard').classList.add('hidden');
-      renderVisualizationGraphics();
-    }
-
-    function focusTopLandingZone() {
-      if (!state.plottedPlayers.length) return;
-      const top = state.plottedPlayers[0];
-      selectPlayer(top.userNo, false);
-      if (state.mode === 'longest') {
-        animateCameraTo(500, top.landY + 90, 1.65);
-      } else {
-        animateCameraTo(state.greenCenterX, state.greenCenterY, 1.75);
-      }
-    }
-
-    function getTouchDistance(t1, t2) {
-      const dx = t1.clientX - t2.clientX;
-      const dy = t1.clientY - t2.clientY;
-      return Math.hypot(dx, dy);
-    }
-
-    function setupFairwayInteractions() {
-      const viewport = document.getElementById('fairwayViewport');
-
-      viewport.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) {
-          state.camera.isDragging = true;
-          state.camera.pinchStartDist = 0;
-          state.camera.startX = e.touches[0].clientX - state.camera.tx;
-          state.camera.startY = e.touches[0].clientY - state.camera.ty;
-        } else if (e.touches.length === 2) {
-          state.camera.isDragging = false;
-          state.camera.pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
-          state.camera.pinchStartScale = state.camera.scale;
-        }
-      }, { passive: true });
-
-      viewport.addEventListener('touchmove', (e) => {
-        if (e.touches.length === 1 && state.camera.isDragging) {
-          state.camera.tx = e.touches[0].clientX - state.camera.startX;
-          state.camera.ty = e.touches[0].clientY - state.camera.startY;
-          applyCameraTransform();
-        } else if (e.touches.length === 2 && state.camera.pinchStartDist > 0) {
-          const dist = getTouchDistance(e.touches[0], e.touches[1]);
-          const nextScale = Math.min(Math.max(state.camera.pinchStartScale * (dist / state.camera.pinchStartDist), 0.75), 4.0);
-          const ratio = nextScale / state.camera.scale;
-          const focusY = state.mode === 'nearest' ? state.greenCenterY : 515;
-          state.camera.tx = 500 - (500 - state.camera.tx) * ratio;
-          state.camera.ty = focusY - (focusY - state.camera.ty) * ratio;
-          state.camera.scale = nextScale;
-          applyCameraTransform();
-        }
-      }, { passive: true });
-
-      viewport.addEventListener('touchend', (e) => {
-        if (e.touches.length < 2) state.camera.pinchStartDist = 0;
-        if (e.touches.length === 0) state.camera.isDragging = false;
-      });
-    }
-
-    function zoomFairway(factor) {
-      const prevScale = state.camera.scale;
-      const nextScale = Math.min(Math.max(prevScale * factor, 0.75), 4.0);
-      const ratio = nextScale / prevScale;
-      const focusY = state.mode === 'nearest' ? state.greenCenterY : 525;
-
-      state.camera.tx = 500 - (500 - state.camera.tx) * ratio;
-      state.camera.ty = focusY - (focusY - state.camera.ty) * ratio;
-      state.camera.scale = nextScale;
-
-      applyCameraTransform();
-    }
-
-    function animateCameraTo(svgX, svgY, targetScale) {
-      state.camera.scale = targetScale;
-      state.camera.tx = 500 - svgX * targetScale;
-      state.camera.ty = (state.mode === 'nearest' ? state.greenCenterY : 525) - svgY * targetScale;
-      applyCameraTransform();
-    }
-
-    function resetCamera() {
-      state.camera.scale = 1;
-      state.camera.tx = 0;
-      state.camera.ty = 0;
-      applyCameraTransform();
-    }
-
-    function applyCameraTransform() {
-      const camGroup = document.getElementById('cameraGroup');
-      camGroup.setAttribute(
-        'transform',
-        `translate(${state.camera.tx.toFixed(1)}, ${state.camera.ty.toFixed(1)}) scale(${state.camera.scale.toFixed(3)})`
-      );
-      document.getElementById('zoomLevelText').textContent = `${Math.round(state.camera.scale * 100)}%`;
-    }
-
-    function changeGender(gender) {
-      if (state.gender === gender) return;
-      state.gender = gender;
-
-      document.getElementById('btnGenderM').className = gender === 'M'
-        ? 'px-2 py-0.5 rounded bg-emerald-600 text-white transition'
-        : 'px-2 py-0.5 rounded text-slate-400 transition';
-      document.getElementById('btnGenderF').className = gender === 'F'
-        ? 'px-2 py-0.5 rounded bg-emerald-600 text-white transition'
-        : 'px-2 py-0.5 rounded text-slate-400 transition';
-
-      fetchTournamentData();
-    }
-
-    function updateHeaderStats() {
-      const isLongest = state.mode === 'longest';
-      document.getElementById('hudCourseName').textContent = state.courseName;
-      document.getElementById('hudHoleNo').textContent = state.holeNo;
-      document.getElementById('hudTotalPlayers').textContent = `${state.ranks.length}명`;
-
-      if (state.ranks.length > 0) {
-        const best = state.ranks[0];
-        const avg = state.ranks.reduce((acc, cur) => acc + cur.distance, 0) / state.ranks.length;
-        const decimals = isLongest ? 1 : 2;
-
-        document.getElementById('hudBestDistance').textContent = `${best.distance.toFixed(decimals)}m`;
-        document.getElementById('hudBestPlayer').textContent = `(${best.userNickname})`;
-        document.getElementById('hudAvgDistance').textContent = `${avg.toFixed(decimals)}m`;
-      } else {
-        document.getElementById('hudBestDistance').textContent = '-';
-        document.getElementById('hudBestPlayer').textContent = '(-)';
-        document.getElementById('hudAvgDistance').textContent = '-';
-      }
-    }
-
-    function formatRecordDate(isoStr) {
-      if (!isoStr) return '-';
-      const parts = isoStr.split('T');
-      return parts.length === 2 ? `${parts[0].slice(5)} ${parts[1].slice(0, 5)}` : isoStr;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    let toastTimer = null;
-    function showToast(message, type = 'info') {
-      const banner = document.getElementById('toastBanner');
-      const icon = document.getElementById('toastIcon');
-      const msgEl = document.getElementById('toastMessage');
-
-      msgEl.textContent = message;
-      if (type === 'success') icon.className = 'fa-solid fa-circle-check text-emerald-400 text-sm shrink-0';
-      else if (type === 'warning') icon.className = 'fa-solid fa-triangle-exclamation text-amber-400 text-sm shrink-0';
-      else if (type === 'error') icon.className = 'fa-solid fa-circle-xmark text-rose-400 text-sm shrink-0';
-      else icon.className = 'fa-solid fa-circle-info text-sky-400 text-sm shrink-0';
-
-      banner.classList.remove('-translate-y-8', 'opacity-0');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add('-translate-y-8', 'opacity-0');
-      }, 1500);
-    }
-  </script>
+  }
+  $('foot').innerHTML=(demo?'<span class="demo">● 데모 데이터</span> · ':'')+'업데이트 '+new Date().toTimeString().slice(0,5);
+}
+
+function skeleton(){
+  $('cols').innerHTML='<div class="colh m">♂ 남성</div><div class="colh f">♀ 여성</div><div class="sk" style="height:150px"></div><div class="sk" style="height:150px"></div>'+Array(8).fill('<div class="sk"></div>').join('');
+}
+
+function applyMode(){
+  const l=S.mode==='longest';
+  document.body.dataset.mode=S.mode;
+  $('eyebrow').textContent=l?'LONGEST DRIVE':'NEAREST TO THE PIN';
+  $('h1').textContent=l?'롱기스트 TOP 10':'니어리스트 TOP 10';
+}
+
+async function getRanks(g){
+  const code=S.mode==='longest'?'1':'2';
+  const url=`https://fairway.golfzon.com/v1/tournament/rank/distance/${TS}/${code}?tsCode=${TS}&type=${code}&gender=${g}`;
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),5000);
+  try{
+    const r=await fetch(url,{headers:{Accept:'application/json'},signal:ctl.signal});
+    if(!r.ok) throw new Error(r.status);
+    const j=await r.json();
+    if(!j||!j.data||!Array.isArray(j.data.ranks)) throw new Error('format');
+    return {...j.data,real:true};
+  } finally { clearTimeout(to); }
+}
+function demoData(g){
+  const l=S.mode==='longest';
+  return {real:false,courseName:'BAY',holeNo:l?1:8,
+    ranks:DEMO[S.mode][g].map(([n,v],i)=>({userNo:0,userNickname:n,distance:v,recordDate:`2026-12-0${(i%9)+1}T1${i%10}:2${i%10}:00`}))};
+}
+
+async function load(){
+  const my=++S.seq, mode=S.mode;
+  const [m,f]=await Promise.allSettled([getRanks('M'),getRanks('F')]);
+  if(my!==S.seq||mode!==S.mode) return;
+  const dm=m.status==='fulfilled'?m.value:demoData('M');
+  const df=f.status==='fulfilled'?f.value:demoData('F');
+  render(dm,df,!dm.real||!df.real);
+}
+
+$('modeSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.classList.contains('on')) return;
+  $('modeSeg').querySelector('.on').classList.remove('on'); b.classList.add('on');
+  S.mode=b.dataset.mode; movePill(); applyMode(); skeleton(); load();
+});
+addEventListener('load',movePill);
+addEventListener('resize',movePill);
+document.fonts&&document.fonts.ready.then(movePill);
+applyMode(); skeleton(); load(); movePill();
+</script>
 </body>
 </html>
