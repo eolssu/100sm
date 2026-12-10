@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 </div>
 
 <script>
-const TS = '2678220';
+const TS = (new URLSearchParams(location.search).get('tsCode') || '').trim() || '2678220';
 const MAX = 10;
 const S = { mode:'longest', seq:0 };
 const $ = id => document.getElementById(id);
