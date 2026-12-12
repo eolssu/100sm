@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>골프존NX 퍼팅거리 계산기</title>
+<meta name="claude:search" content="골프존NX 스크린골프 퍼팅거리 계산기. 내 기준 그린 상태와 현재 그린 상태(약간빠름·빠름·매우빠름), 거리와 높이를 입력하면 실제 퍼팅 거리를 계산합니다. 하단 숫자패드가 있는 모바일용 화면입니다.">
+<style>
+:root{--bg:#eefcf4;--card:#fff;--tx:#111827;--sub:#8a94a3;--line:#e3e8ee;--field:#f7f8f9;--red:#ef4444;--or:#f97316;--key:#fff;--keyb:#dfe5ea;--keyfn:#e9eef2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1511;--card:#17211b;--tx:#edf3ef;--sub:#8fa097;--line:#27352d;--field:#1e2a23;--key:#1e2a23;--keyb:#2d3c33;--keyfn:#27352d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1511;--card:#17211b;--tx:#edf3ef;--sub:#8fa097;--line:#27352d;--field:#1e2a23;--key:#1e2a23;--keyb:#2d3c33;--keyfn:#27352d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;touch-action:manipulation;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+main{flex:1;overflow-y:auto;padding:10px 14px 8px}
+h1{font-size:20px;font-weight:500;text-align:left;margin:4px 2px 12px}
+.card{background:var(--card);border-radius:22px;padding:14px 14px 16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+h2{font-size:16px;color:var(--sub);text-align:center;margin:6px 0 8px;font-weight:700}
+.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.opt button{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;font-weight:500}
+.opt button.on{background:var(--red);border-color:var(--red);color:#fff}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.f{border:2px solid transparent;background:var(--field);border-radius:16px;padding:6px 12px 10px;text-align:left}
+.f.act{border-color:var(--or)}
+.f .n{font-size:18px;color:var(--sub);font-weight:700}
+.f .v{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;font-size:28px;font-weight:600;margin-top:2px}
+.f .v i{font-style:normal;font-size:13px;color:var(--sub);font-weight:400}
+.f.act .v b::after{content:"";display:inline-block;width:2px;height:24px;background:var(--or);margin-left:2px;vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+hr{border:0;height:1px;background:var(--line);margin:12px 8px}
+.rs{text-align:center}
+.rs .t{font-size:16px;color:var(--sub);font-weight:700;letter-spacing:.1em}
+.rs .num{font-size:54px;font-weight:400;line-height:1.1;margin-top:2px}
+.rs .u{font-size:15px;color:var(--sub)}
+.fm{font-size:11px;color:var(--sub);margin-top:4px;min-height:14px}
+.pad{background:var(--bg);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:7px;border-top:1px solid var(--line)}
+.pad button{height:52px;border-radius:12px;border:0;background:var(--key);color:var(--tx);font-size:23px;font-weight:600;box-shadow:0 1px 0 var(--keyb)}
+.pad button:active{background:var(--keyb)}
+.pad .fn{background:var(--keyfn);font-size:18px}
+.pad .go{background:var(--or);color:#fff;font-size:17px}
+.pad .z{grid-column:span 2}
+.grp{background:var(--field);border-radius:16px;padding:6px 12px 12px;margin-bottom:6px}
+.grp h2{text-align:left;margin:6px 0 8px 2px}
+.sel2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sel2 span{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:0 0 4px 2px}
+.sel2 select{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background-color:var(--card);color:var(--tx);font-size:17px;font-weight:600;padding:0 32px 0 12px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238a94a3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.sel2 select:focus{outline:0;border-color:var(--or)}
+.f .v b.up{color:#ef4444}
+.f .v b.dn{color:#2f7de1}
+.f .n{display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}
+.tag.up,.pad .fn.up{background:#ef4444;color:#fff}
+.tag.dn,.pad .fn.dn{background:#2f7de1;color:#fff}
+.pad .fn.up,.pad .fn.dn{font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <h1>골프존NX 퍼팅거리 계산기</h1>
+  <div class="card">
+    <div class="grp"><h2>그린 상태</h2><div class="sel2"><label><span>내 기준</span><select id="mine"><option value="0">약간빠름</option><option value="1">빠름</option><option value="2">매우빠름</option></select></label>
+    
+    <label><span>현재</span><select id="cur"><option value="0">약간빠름</option><option value="1">빠름</option><option value="2">매우빠름</option></select></label></div></div>
+    
+    <div class="io">
+      <div class="f" id="fd"><div class="n">거리</div><div class="v"><b id="vd"></b><i>m</i></div></div>
+      <div class="f" id="fh"><div class="n">높이<span class="tag up" id="tg">오르막</span></div><div class="v"><b id="vh"></b><i>m</i></div></div>
+    </div>
+    <hr>
+    <div class="rs">
+      <div class="t">실제 퍼팅 거리</div>
+      <div class="num" id="out">0.00</div>
+      <div class="u">m</div>
+      <div class="fm" id="fm"></div>
+    </div>
+  </div>
+</main>
+
+<div class="pad" id="pad">
+  <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="fn" data-k="bs">⌫</button>
+  <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="fn up" id="kneg" data-k="neg">오르막</button>
+  <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="fn" data-k="c">C</button>
+  <button class="z" data-k="0">0</button><button data-k=".">.</button><button class="go" data-k="next">다음</button>
+</div>
+
+<script>
+(function(){
+  var KEY="gz-nx-putt-v2";
+  var S={mine:2,cur:2,d:"5",h:"0.2",up:true,act:"d"};
+  try{var r=JSON.parse(localStorage.getItem(KEY)||"null");if(r){
+    if([0,1,2].indexOf(r.mine)>-1)S.mine=r.mine;
+    if([0,1,2].indexOf(r.cur)>-1)S.cur=r.cur;
+    if(typeof r.d==="string"&&isFinite(+r.d))S.d=r.d;
+    if(typeof r.h==="string"&&isFinite(+r.h)){S.h=String(Math.abs(+r.h));if(+r.h<0)S.up=false}
+    if(typeof r.up==="boolean")S.up=r.up;
+  }}catch(e){}
+  var fresh=true;
+  var $=function(i){return document.getElementById(i)};
+  var NAMES=["약간빠름","빠름","매우빠름"];
+  // [내 기준][현재] = [높이 계수, 곱/나눗셈 값, 방식]
+  var T=[
+    [[10,1,"*"],[12,1.25,"/"],[12,1.5,"/"]],
+    [[10,1.25,"*"],[12,1,"*"],[15,1.25,"/"]],
+    [[10,1.5,"*"],[12,1.25,"*"],[15,1,"*"]]
+  ];
+  function calc(){
+    var d=+S.d||0,h=(+S.h||0)*(S.up?1:-1),t=T[S.mine][S.cur];
+    var base=d+h*t[0];
+    var v=t[2]==="*"?base*t[1]:base/t[1];
+    return {v:Math.max(0,v),t:t};
+  }
+  function paint(){
+    $("mine").value=S.mine;
+    $("cur").value=S.cur;
+    $("vd").textContent=S.d||"0";
+    $("vh").textContent=(S.up?"+":"−")+(S.h||"0");
+    $("vh").className=S.up?"up":"dn";
+    $("tg").className="tag "+(S.up?"up":"dn");
+    $("tg").textContent=S.up?"오르막":"내리막";
+    $("kneg").className="fn "+(S.up?"up":"dn");
+    $("kneg").textContent=S.up?"오르막":"내리막";
+    $("fd").classList.toggle("act",S.act==="d");
+    $("fh").classList.toggle("act",S.act==="h");
+    var c=calc();
+    $("out").textContent=c.v.toFixed(2);
+    var t=c.t;
+    $("fm").textContent="(거리 "+(S.up?"+":"−")+" 높이×"+t[0]+")"+(t[1]!==1?(t[2]==="*"?" × ":" ÷ ")+t[1]:"");
+    try{localStorage.setItem(KEY,JSON.stringify({mine:S.mine,cur:S.cur,d:S.d,h:S.h,up:S.up}))}catch(e){}
+  }
+  function press(k){
+    var a=S.act,b=S[a];
+    if(k==="next"){S.act=a==="d"?"h":"d";fresh=true;return paint()}
+    if(k==="c"){S[a]="0";fresh=true;return paint()}
+    if(k==="bs"){b=b.length>1&&b!=="-0"?b.slice(0,-1):"0";if(b==="-")b="0";S[a]=b;fresh=false;return paint()}
+    if(k==="neg"){S.up=!S.up;return paint()}
+    if(fresh){b="0";fresh=false}
+    var neg=b[0]==="-",body=neg?b.slice(1):b;
+    if(k==="."){if(body.indexOf(".")>-1)return;body=body+"."}
+    else{
+      var dot=body.indexOf(".");
+      if(dot>-1){if(body.length-dot-1>=2)return}
+      else{if(body.length>=3)return}
+      body=body==="0"?k:body+k;
+    }
+    S[a]=(neg?"-":"")+body;
+    paint();
+  }
+  $("pad").addEventListener("click",function(e){var b=e.target.closest("button");if(b)press(b.dataset.k)});
+  $("mine").addEventListener("change",function(){S.mine=+$("mine").value;paint()});
+  $("cur").addEventListener("change",function(){S.cur=+$("cur").value;paint()});
+  $("fd").addEventListener("click",function(){S.act="d";fresh=true;paint()});
+  $("fh").addEventListener("click",function(){S.act="h";fresh=true;paint()});
+  paint();
+})();
+</script>
+</body>
+</html>
