@@ -1,79 +1,103 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06120d">
 <title>골프존NX 퍼팅거리 계산기</title>
-<meta name="claude:search" content="골프존NX 스크린골프 퍼팅거리 계산기. 내 기준 그린 상태와 현재 그린 상태(약간빠름·빠름·매우빠름), 거리와 높이를 입력하면 실제 퍼팅 거리를 계산합니다. 하단 숫자패드가 있는 모바일용 화면입니다.">
+<meta name="claude:search" content="골프존NX 스크린골프 퍼팅거리 계산기. 내 기준 그린 상태와 현재 그린 상태(약간빠름·빠름·매우빠름), 거리와 높이를 입력하면 실제 퍼팅 거리를 계산합니다. 어두운 초록 톤의 모바일용 화면에 하단 숫자패드가 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eefcf4;--card:#fff;--tx:#111827;--sub:#8a94a3;--line:#e3e8ee;--field:#f7f8f9;--red:#ef4444;--or:#f97316;--key:#fff;--keyb:#dfe5ea;--keyfn:#e9eef2;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1511;--card:#17211b;--tx:#edf3ef;--sub:#8fa097;--line:#27352d;--field:#1e2a23;--key:#1e2a23;--keyb:#2d3c33;--keyfn:#27352d}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1511;--card:#17211b;--tx:#edf3ef;--sub:#8fa097;--line:#27352d;--field:#1e2a23;--key:#1e2a23;--keyb:#2d3c33;--keyfn:#27352d}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;touch-action:manipulation;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
-main{flex:1;overflow-y:auto;padding:10px 14px 8px}
-h1{font-size:20px;font-weight:500;text-align:left;margin:4px 2px 12px}
-.card{background:var(--card);border-radius:22px;padding:14px 14px 16px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
-h2{font-size:16px;color:var(--sub);text-align:center;margin:6px 0 8px;font-weight:700}
-.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
-.opt button{height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px;font-weight:500}
-.opt button.on{background:var(--red);border-color:var(--red);color:#fff}
-.io{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.f{border:2px solid transparent;background:var(--field);border-radius:16px;padding:6px 12px 10px;text-align:left}
-.f.act{border-color:var(--or)}
-.f .n{font-size:18px;color:var(--sub);font-weight:700}
-.f .v{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;font-size:28px;font-weight:600;margin-top:2px}
-.f .v i{font-style:normal;font-size:13px;color:var(--sub);font-weight:400}
-.f.act .v b::after{content:"";display:inline-block;width:2px;height:24px;background:var(--or);margin-left:2px;vertical-align:-3px;animation:bl 1s steps(1) infinite}
+:root{
+  color-scheme:dark;
+  --bg:#06120d; --panel:#0c1f17; --card:#102a20; --line:#1d4132;
+  --text:#ecfdf5; --mute:#7fa594; --gold:#fbbf24; --accent:var(--gold);
+  --up:#f472b6; --dn:#38bdf8;
+  --sans:'Noto Sans KR',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{background:
+  radial-gradient(120% 60% at 50% -10%,rgba(16,185,129,.28),transparent 60%),
+  radial-gradient(60% 40% at 0% 30%,rgba(56,189,248,.08),transparent 70%),
+  radial-gradient(60% 40% at 100% 30%,rgba(244,114,182,.08),transparent 70%),var(--bg);
+  display:flex;flex-direction:column;max-width:480px;margin:0 auto;touch-action:manipulation}
+button,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+main{flex:1;overflow-y:auto;padding:14px 12px 8px}
+
+.title small{color:var(--accent);font-weight:800;letter-spacing:.14em;font-size:11px}
+.title h1{font-size:25px;font-weight:900;letter-spacing:-.02em;margin:2px 2px 14px}
+.title small{margin-left:2px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;margin-bottom:10px}
+.lbl{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--mute);margin:2px 2px 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sel span{display:block;font-size:12px;font-weight:700;color:var(--mute);margin:0 0 5px 2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{padding:9px 0;border-radius:9px;font-weight:900;font-size:12px;color:var(--mute);transition:background .2s,color .2s}
+.seg button.on{background:var(--accent);color:#06120d}
+
+.f{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px 10px;text-align:left;transition:border-color .2s,box-shadow .2s}
+.f.act{border-color:var(--accent);box-shadow:0 0 0 3px rgba(251,191,36,.14)}
+.f .n{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--mute)}
+.f .v{display:flex;justify-content:flex-end;align-items:baseline;gap:5px;margin-top:4px;font-family:var(--mono)}
+.f .v b{font-size:30px;font-weight:800;letter-spacing:-.05em}
+.f .v i{font-style:normal;font-size:13px;font-weight:700;color:var(--mute)}
+.f.act .v b::after{content:"";display:inline-block;width:2px;height:24px;background:var(--accent);margin-left:2px;vertical-align:-3px;animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
-hr{border:0;height:1px;background:var(--line);margin:12px 8px}
-.rs{text-align:center}
-.rs .t{font-size:16px;color:var(--sub);font-weight:700;letter-spacing:.1em}
-.rs .num{font-size:54px;font-weight:400;line-height:1.1;margin-top:2px}
-.rs .u{font-size:15px;color:var(--sub)}
-.fm{font-size:11px;color:var(--sub);margin-top:4px;min-height:14px}
-.pad{background:var(--bg);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:7px;border-top:1px solid var(--line)}
-.pad button{height:52px;border-radius:12px;border:0;background:var(--key);color:var(--tx);font-size:23px;font-weight:600;box-shadow:0 1px 0 var(--keyb)}
-.pad button:active{background:var(--keyb)}
-.pad .fn{background:var(--keyfn);font-size:18px}
-.pad .go{background:var(--or);color:#fff;font-size:17px}
+.f .v b.up{color:var(--up)} .f .v b.dn{color:var(--dn)}
+.tag{font-size:11px;font-weight:900;letter-spacing:0;padding:3px 9px;border-radius:99px;color:#06120d}
+.tag.up{background:var(--up)} .tag.dn{background:var(--dn)}
+
+.hero{text-align:center;padding:14px 8px 14px;border-radius:14px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 16%,#12352a),#0b1f17 70%);
+  border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));
+  box-shadow:0 10px 28px -14px var(--accent)}
+.crown{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.1em;color:#06120d;background:var(--gold);padding:3px 10px;border-radius:99px}
+.big{margin-top:10px;display:flex;justify-content:center;align-items:baseline;gap:4px;color:var(--accent)}
+.big b{font-family:var(--mono);font-weight:800;font-size:56px;line-height:1;letter-spacing:-.05em}
+.big span{font-family:var(--mono);font-weight:700;font-size:18px;opacity:.85}
+.fm{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:8px;min-height:14px}
+
+.pad{padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+  border-top:1px solid var(--line);background:linear-gradient(transparent,var(--bg) 30%)}
+.pad button{height:52px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-family:var(--mono);font-size:22px;font-weight:800}
+.pad button:active{background:var(--card)}
+.pad .fn{color:var(--mute);font-family:var(--sans);font-size:17px;font-weight:900}
+.pad .fn.up{background:var(--up);border-color:var(--up);color:#06120d;font-size:15px}
+.pad .fn.dn{background:var(--dn);border-color:var(--dn);color:#06120d;font-size:15px}
+.pad .go{background:var(--accent);border-color:var(--accent);color:#06120d;font-family:var(--sans);font-size:16px;font-weight:900}
 .pad .z{grid-column:span 2}
-.grp{background:var(--field);border-radius:16px;padding:6px 12px 12px;margin-bottom:6px}
-.grp h2{text-align:left;margin:6px 0 8px 2px}
-.sel2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sel2 span{display:block;font-size:13px;color:var(--sub);font-weight:700;margin:0 0 4px 2px}
-.sel2 select{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background-color:var(--card);color:var(--tx);font-size:17px;font-weight:600;padding:0 32px 0 12px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238a94a3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
-.sel2 select:focus{outline:0;border-color:var(--or)}
-.f .v b.up{color:#ef4444}
-.f .v b.dn{color:#2f7de1}
-.f .n{display:flex;justify-content:space-between;align-items:center}
-.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff}
-.tag.up,.pad .fn.up{background:#ef4444;color:#fff}
-.tag.dn,.pad .fn.dn{background:#2f7de1;color:#fff}
-.pad .fn.up,.pad .fn.dn{font-size:15px}
 </style>
 </head>
 <body>
 <main>
-  <h1>골프존NX 퍼팅거리 계산기</h1>
-  <div class="card">
-    <div class="grp"><h2>그린 상태</h2><div class="sel2"><label><span>내 기준</span><select id="mine"><option value="0">약간빠름</option><option value="1">빠름</option><option value="2">매우빠름</option></select></label>
-    
-    <label><span>현재</span><select id="cur"><option value="0">약간빠름</option><option value="1">빠름</option><option value="2">매우빠름</option></select></label></div></div>
-    
-    <div class="io">
-      <div class="f" id="fd"><div class="n">거리</div><div class="v"><b id="vd"></b><i>m</i></div></div>
-      <div class="f" id="fh"><div class="n">높이<span class="tag up" id="tg">오르막</span></div><div class="v"><b id="vh"></b><i>m</i></div></div>
+  <div class="title">
+    <small>PUTTING CALCULATOR</small>
+    <h1>퍼팅거리 계산기</h1>
+  </div>
+
+  <div class="panel">
+    <div class="lbl">그린 상태</div>
+    <div class="two">
+      <div class="sel"><span>내 기준</span><div class="seg" id="mine"><button data-v="0">약간빠름</button><button data-v="1">빠름</button><button data-v="2">매우빠름</button></div></div>
+      <div class="sel"><span>현재</span><div class="seg" id="cur"><button data-v="0">약간빠름</button><button data-v="1">빠름</button><button data-v="2">매우빠름</button></div></div>
     </div>
-    <hr>
-    <div class="rs">
-      <div class="t">실제 퍼팅 거리</div>
-      <div class="num" id="out">0.00</div>
-      <div class="u">m</div>
-      <div class="fm" id="fm"></div>
-    </div>
+  </div>
+
+  <div class="two" style="margin-bottom:10px">
+    <div class="f" id="fd"><div class="n">거리</div><div class="v"><b id="vd"></b><i>m</i></div></div>
+    <div class="f" id="fh"><div class="n">높이<span class="tag up" id="tg">오르막</span></div><div class="v"><b id="vh"></b><i>m</i></div></div>
+  </div>
+
+  <div class="hero">
+    <span class="crown">🎯 실제 퍼팅 거리</span>
+    <div class="big"><b id="out">0.00</b><span>m</span></div>
+    <div class="fm" id="fm"></div>
   </div>
 </main>
 
@@ -97,7 +121,6 @@ hr{border:0;height:1px;background:var(--line);margin:12px 8px}
   }}catch(e){}
   var fresh=true;
   var $=function(i){return document.getElementById(i)};
-  var NAMES=["약간빠름","빠름","매우빠름"];
   // [내 기준][현재] = [높이 계수, 곱/나눗셈 값, 방식]
   var T=[
     [[10,1,"*"],[12,1.25,"/"],[12,1.5,"/"]],
@@ -110,9 +133,11 @@ hr{border:0;height:1px;background:var(--line);margin:12px 8px}
     var v=t[2]==="*"?base*t[1]:base/t[1];
     return {v:Math.max(0,v),t:t};
   }
+  function seg(id,val){
+    Array.prototype.forEach.call($(id).children,function(b){b.classList.toggle("on",+b.dataset.v===val)});
+  }
   function paint(){
-    $("mine").value=S.mine;
-    $("cur").value=S.cur;
+    seg("mine",S.mine);seg("cur",S.cur);
     $("vd").textContent=S.d||"0";
     $("vh").textContent=(S.up?"+":"−")+(S.h||"0");
     $("vh").className=S.up?"up":"dn";
@@ -147,8 +172,8 @@ hr{border:0;height:1px;background:var(--line);margin:12px 8px}
     paint();
   }
   $("pad").addEventListener("click",function(e){var b=e.target.closest("button");if(b)press(b.dataset.k)});
-  $("mine").addEventListener("change",function(){S.mine=+$("mine").value;paint()});
-  $("cur").addEventListener("change",function(){S.cur=+$("cur").value;paint()});
+  $("mine").addEventListener("click",function(e){var b=e.target.closest("button");if(b){S.mine=+b.dataset.v;paint()}});
+  $("cur").addEventListener("click",function(e){var b=e.target.closest("button");if(b){S.cur=+b.dataset.v;paint()}});
   $("fd").addEventListener("click",function(){S.act="d";fresh=true;paint()});
   $("fh").addEventListener("click",function(){S.act="h";fresh=true;paint()});
   paint();
