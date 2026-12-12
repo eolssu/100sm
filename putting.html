@@ -115,12 +115,10 @@ main{flex:1;overflow-y:auto;padding:14px 12px 8px}
 <script>
 (function(){
   var KEY="gz-nx-putt-v2";
-  var S={mine:2,cur:2,d:"5",h:"0.2",up:true,act:"d"};
+  var S={mine:2,cur:2,d:"0",h:"0",up:true,act:"d"};
   try{var r=JSON.parse(localStorage.getItem(KEY)||"null");if(r){
     if([0,1,2].indexOf(r.mine)>-1)S.mine=r.mine;
     if([0,1,2].indexOf(r.cur)>-1)S.cur=r.cur;
-    if(typeof r.d==="string"&&isFinite(+r.d))S.d=r.d;
-    if(typeof r.h==="string"&&isFinite(+r.h)){S.h=String(Math.abs(+r.h));if(+r.h<0)S.up=false}
     if(typeof r.up==="boolean")S.up=r.up;
   }}catch(e){}
   var fresh=true;
@@ -133,6 +131,8 @@ main{flex:1;overflow-y:auto;padding:14px 12px 8px}
   ];
   function calc(){
     var d=+S.d||0,h=(+S.h||0)*(S.up?1:-1),t=T[S.mine][S.cur];
+    // 매우빠름 내리막: 남은 거리 10m 이하 → 높이×10, 초과 → 높이×15
+    if(S.mine===2&&S.cur===2&&!S.up&&d<=10)t=[10,1,"*"];
     var base=d+h*t[0];
     var v=t[2]==="*"?base*t[1]:base/t[1];
     return {v:Math.max(0,v),t:t};
@@ -140,10 +140,11 @@ main{flex:1;overflow-y:auto;padding:14px 12px 8px}
   function seg(id,val){
     Array.prototype.forEach.call($(id).children,function(b){b.classList.toggle("on",+b.dataset.v===val)});
   }
+  function fmt(v){return(v===""||(+v===0&&v.indexOf(".")<0))?"0.00":v}
   function paint(){
     seg("mine",S.mine);seg("cur",S.cur);
-    $("vd").textContent=S.d||"0";
-    $("vh").textContent=(S.up?"+":"−")+(S.h||"0");
+    $("vd").textContent=fmt(S.d);
+    $("vh").textContent=(S.up?"+":"−")+fmt(S.h);
     $("vh").className=S.up?"up":"dn";
     $("tg").className="tag "+(S.up?"up":"dn");
     $("tg").textContent=S.up?"오르막":"내리막";
