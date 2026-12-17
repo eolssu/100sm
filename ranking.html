@@ -123,7 +123,7 @@ button{border:0;background:none;cursor:pointer}
 
 <div class="foot"><div class="wrap">
   <span class="pill" id="total-score"></span>
-  <span>행 클릭 시 상세 기록 확인</span>
+  <span>기준 : 점수＞대회전 핸디＞다참가＞골프존</span>
 </div></div>
 
 <script>
@@ -243,22 +243,28 @@ function renderList() {
   const sorted = [...filtered].sort((a, b) => {
     const diff = Math.round(Number(a.score) * 10) - Math.round(Number(b.score) * 10);
     if (diff !== 0) return diff;
-    return Number(b.gHandy) - Number(a.gHandy);
+    const hd = Number(b.gHandy) - Number(a.gHandy);
+    if (hd !== 0) return hd;
+    return Number(b.roundCount || 0) - Number(a.roundCount || 0);
   });
+
+  const sameRank = (x, y) =>
+    Number(x.score) === Number(y.score) &&
+    Number(x.gHandy) === Number(y.gHandy) &&
+    Number(x.roundCount || 0) === Number(y.roundCount || 0);
 
   const golfRanks = [];
   let golfRank = 1;
   for (let i = 0; i < sorted.length; i++) {
     const prev = sorted[i - 1], curr = sorted[i];
-    const same = i > 0 && Number(curr.score) === Number(prev.score) && Number(curr.gHandy) === Number(prev.gHandy);
+    const same = i > 0 && sameRank(curr, prev);
     if (i > 0 && !same) golfRank = i + 1;
     golfRanks.push(golfRank);
   }
 
   const isTiedAt = sorted.map((p, i) => {
-    const s = Number(p.score), h = Number(p.gHandy);
-    const prevSame = i > 0 && Number(sorted[i - 1].score) === s && Number(sorted[i - 1].gHandy) === h;
-    const nextSame = i < sorted.length - 1 && Number(sorted[i + 1].score) === s && Number(sorted[i + 1].gHandy) === h;
+    const prevSame = i > 0 && sameRank(p, sorted[i - 1]);
+    const nextSame = i < sorted.length - 1 && sameRank(p, sorted[i + 1]);
     return prevSame || nextSame;
   });
 
