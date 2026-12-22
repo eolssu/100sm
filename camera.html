@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>모바일 카메라 촬영 샘플</title>
+  <title>카메라 및 파일 선택 샘플</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -34,31 +34,41 @@
       color: #333;
     }
 
-    /* 실제 파일 input은 화면에서 숨김 */
-    #cameraInput {
+    /* 실제 input 두 개 모두 숨김 */
+    .hidden-input {
       display: none;
     }
 
-    /* 커스텀 카메라 열기 버튼 */
-    .camera-btn {
-      display: inline-block;
-      width: 100%;
+    /* 버튼 그룹 가로 배치 */
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
       padding: 14px 0;
-      background-color: #007bff;
-      color: #ffffff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
       border: none;
       border-radius: 10px;
       cursor: pointer;
-      transition: background-color 0.2s;
+      color: #ffffff;
+      transition: opacity 0.2s;
     }
 
-    .camera-btn:active {
-      background-color: #0056b3;
+    .btn:active {
+      opacity: 0.8;
     }
 
-    /* 촬영된 이미지 미리보기 영역 */
+    .camera-btn {
+      background-color: #007bff;
+    }
+
+    .file-btn {
+      background-color: #28a745;
+    }
+
     .preview-box {
       margin-top: 20px;
       width: 100%;
@@ -87,53 +97,53 @@
 <body>
 
   <div class="container">
-    <h2>사진 촬영하기</h2>
+    <h2>사진 첨부하기</h2>
 
-    <!-- 카메라 직접 호출을 위한 input 태그 -->
-    <input 
-      type="file" 
-      id="cameraInput" 
-      accept="image/*" 
-    >
+    <!-- 1. 카메라 전용 input -->
+    <input type="file" id="cameraInput" class="hidden-input" accept="image/*" capture="environment">
+    
+    <!-- 2. 파일/갤러리 전용 input -->
+    <input type="file" id="fileInput" class="hidden-input" accept="image/*">
 
-    <!-- 사용자가 클릭할 버튼 -->
-    <button type="button" class="camera-btn" onclick="openCamera()">
-      📷 카메라 열기
-    </button>
+    <!-- 사용자 선택 버튼 2개 -->
+    <div class="btn-group">
+      <button type="button" class="btn camera-btn" onclick="document.getElementById('cameraInput').click()">
+        📷 카메라 촬영
+      </button>
+      <button type="button" class="btn file-btn" onclick="document.getElementById('fileInput').click()">
+        📁 파일 선택
+      </button>
+    </div>
 
     <!-- 결과 미리보기 -->
     <div class="preview-box">
-      <span class="placeholder-text" id="placeholder">촬영된 사진이 여기에 표시됩니다</span>
-      <img id="previewImage" alt="촬영된 사진 미리보기">
+      <span class="placeholder-text" id="placeholder">사진이 여기에 표시됩니다</span>
+      <img id="previewImage" alt="미리보기">
     </div>
   </div>
 
   <script>
     const cameraInput = document.getElementById('cameraInput');
+    const fileInput = document.getElementById('fileInput');
     const previewImage = document.getElementById('previewImage');
     const placeholder = document.getElementById('placeholder');
 
-    // 버튼 클릭 시 숨겨진 input 클릭 트리거
-    function openCamera() {
-      cameraInput.click();
-    }
-
-    // 사진 촬영 완료 후 파일이 선택되었을 때 실행
-    cameraInput.addEventListener('change', function(event) {
+    // 공통 미리보기 처리 함수
+    function handleFileSelect(event) {
       const file = event.target.files[0];
-      
       if (file) {
         const reader = new FileReader();
-        
         reader.onload = function(e) {
           previewImage.src = e.target.result;
           previewImage.style.display = 'block';
           placeholder.style.display = 'none';
         };
-        
         reader.readAsDataURL(file);
       }
-    });
+    }
+
+    cameraInput.addEventListener('change', handleFileSelect);
+    fileInput.addEventListener('change', handleFileSelect);
   </script>
 
 </body>
